@@ -1,0 +1,245 @@
+﻿@inject IHttpContextAccessor HttpContextAccessor
+@using iTeam.Helpers;
+@{
+
+    var token = HttpContextAccessor.HttpContext?.Request.Cookies["JWTToken"];
+    string fullName = null;
+    string username = null;
+
+
+    var userPrincipal = !string.IsNullOrEmpty(token) ? JwtHelper.DecodeJwtToken(token) : null;
+    fullName = userPrincipal?.FindFirst("FullName")?.Value;
+    username = userPrincipal?.FindFirst("Username")?.Value;
+    
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" /> 
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - IT Nation</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/iTeam.styles.css" asp-append-version="true" />
+    <link rel="icon" href="~/img/ITNationWithoutBG.png"/>
+    <style>
+ 
+    </style>
+</head>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const starField = document.querySelector('.star-field');
+        if (!starField) return;
+
+        const colors = ['#9370DB', '#4B0082'];
+        const numStars = 150;
+
+        for (let i = 0; i < numStars; i++) {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'star-wrapper';
+            wrapper.style.left = `${Math.random() * 100}%`;
+            wrapper.style.top = `${Math.random() * 100}%`;
+            wrapper.style.position = "absolute";
+
+            const star = document.createElement('div');
+            star.className = 'star';
+            const size = Math.random() * 2 + 2;
+            star.style.width = `${size}px`;
+            star.style.height = `${size}px`;
+
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            star.style.backgroundColor = color;
+            star.style.boxShadow = `0 0 ${6 + Math.random() * 6}px ${color}`;
+
+            if (Math.random() > 0.7) {
+                wrapper.classList.add('drift');
+            }
+
+            wrapper.appendChild(star);
+            starField.appendChild(wrapper);
+        }
+    });
+</script>
+
+<body>
+
+    <div class="star-field"></div>
+
+
+    <nav class="navbar navbar-expand-lg px-4 py-2">
+        <!-- Logo -->
+        <a class="navbar-brand d-flex align-items-center" asp-controller="Home" asp-action="Index">
+            <img src="~/img/ITNationWithoutBG.png" alt="Logo" style="height: 60px;" class="me-2">
+        </a>
+
+        <!-- Toggler -->
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent"
+                aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <!-- Collapsible center section -->
+        <div class="collapse navbar-collapse justify-content-center" id="navbarContent">
+            <ul class="navbar-nav">
+                <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Home</a></li>
+                <li class="nav-item"><a class="nav-link" asp-controller="StudyPlans" asp-action="Index">Study Plans</a></li>
+                <li class="nav-item"><a class="nav-link" asp-controller="GPACalculator" asp-action="Index">GPA Calculator</a></li>
+                <li class="nav-item"><a class="nav-link" asp-controller="Doctors" asp-action="Index">Doctors</a></li>
+                <li class="nav-item"><a class="nav-link" asp-controller="ITFactory" asp-action="Index">IT Factory</a></li>
+
+                <!-- Games Dropdown -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" id="gamesDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        Games
+                    </a>
+                    <ul class="dropdown-menu" aria-labelledby="gamesDropdown">
+                        <li><a class="dropdown-item" asp-controller="Games" asp-action="BinaryHexChallenge">Binary/Hex Converter Challenge</a></li>
+                        <li><a class="dropdown-item" asp-controller="Games" asp-action="TicTacToe">Tic Tac Toe</a></li>
+                        <li><a class="dropdown-item" asp-controller="Games" asp-action="GuessTheNumber">Guess the Number</a></li>
+                        <li><a class="dropdown-item" asp-controller="Games" asp-action="RockPaperScissors">Rock Paper Scissors</a></li>
+                    </ul>
+                </li>
+
+                @if (userPrincipal?.IsInRole("Admin") == true || userPrincipal?.Claims.Any(c => c.Type == "role" && c.Value == "Admin") == true)
+                {
+                    <li class="nav-item">
+                        <a class="nav-link text-danger" asp-controller="Admin" asp-action="Index">
+                            <i class="bi bi-shield-lock"></i> Admin Panel
+                        </a>
+                    </li>
+                }
+            </ul>
+        </div>
+
+        <!-- RIGHT SECTION: stays visible always -->
+        <div class="d-flex align-items-center ms-auto">
+            <!-- Profile Dropdown -->
+            <div class="profile-dropdown me-3">
+                <div class="profile-toggle d-flex align-items-center" id="profileToggle" style="cursor: pointer;">
+                    <i class="bi bi-person-circle" style="font-size: 24px;"></i>
+                    <i class="bi bi-caret-down-fill ms-1" style="font-size: 12px;"></i>
+                </div>
+                <div class="profile-menu shadow rounded p-3" id="profileMenu">
+                    <h6 class="mb-1">@fullName</h6>
+                    <p class="text-light text-opacity-75 mb-3">@username</p>
+                    <a asp-action="Index" asp-controller="Profile" class="btn text-white btn-sm main-button w-100 mb-2">Settings</a>
+                    <form asp-action="Logout" asp-controller="Auth" method="post" style="width:100%;">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn text-white btn-sm btn-danger w-100">
+                            Logout
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Join us button -->
+            <a href="#" class="main-button btn text-white">Join us</a>
+        </div>
+    </nav>
+
+
+      
+    <main role="main" class="main-content">
+        @RenderBody()
+    </main>
+    <footer class="footer-it-nation py-5">
+        <div class="container">
+            <div class="row g-4">
+
+                <!-- Brand Column -->
+                <div class="col-md-3 text-center text-md-start">
+                    <img src="~/img/ITNationWithoutBG.png" alt="IT Nation Logo" class="mb-3 footer-logo">
+                    <p class="text-light mb-0" style="font-size: 0.95rem; opacity: 0.85;">
+                        Empowering IT students at the University of Jordan.
+                    </p>
+                </div>
+
+                <!-- iLibrary Section -->
+                <div class="col-md-3 text-center text-md-start">
+                    <h5 class="fw-bold footer-heading">IT Nation</h5>
+                    <ul class="list-unstyled">
+                        <li><a asp-controller="Home" asp-action="Index" class="footer-link">Home</a></li>
+                        <li><a asp-controller="GPACalculator" asp-action="Index" class="footer-link">GPA Calculator</a></li>
+                        <li><a asp-controller="Doctors" asp-action="Index" class="footer-link">Doctors</a></li>
+                        <li><a asp-controller="StudyPlans" asp-action="Index" class="footer-link">Study Plans</a></li>
+                        <li><a asp-controller="ITFactory" asp-action="Index" class="footer-link">IT Factory</a></li>
+                    </ul>
+                </div>
+
+                <!-- About Us Section -->
+                <div class="col-md-3 text-center text-md-start">
+                    <h5 class="fw-bold footer-heading">About</h5>
+                    <p class="lead mb-4" style="font-size: 1.15rem; line-height: 1.7;">
+                        I’m a passionate IT student at the University of Jordan who believes that knowledge should be free, accessible, and shared. Frustrated by scattered resources and the struggle to find reliable study materials, I built IT Nation — not just your typical website, but a community-powered hub for IT students who want to learn, share, and succeed with us.
+                    </p>
+                </div>
+
+                <!-- Contact Us Section -->
+                <div class="col-md-3 text-center text-md-start">
+                    <h5 class="fw-bold footer-heading mb-3">Connect With Us</h5>
+                    <p class="text-light mb-3" style="opacity: 0.85; font-size: 0.95rem;">
+                        Have questions or ideas? Reach out!
+                    </p>
+                    <div class="social-icons d-flex justify-content-center justify-content-md-start gap-3">
+                        <a href="https://www.instagram.com/3bood.2922?igsh=Mmp0bG5hcWs3djUz" target="_blank" class="social-icon" aria-label="Instagram">
+                            <i class="bi bi-instagram"></i>
+                        </a>
+                        <a href="https://youtube.com/@@a.zforprograming?si=Bh_SjWsAoeXznNan" target="_blank" class="social-icon" aria-label="YouTube">
+                            <i class="bi bi-youtube"></i>
+                        </a>
+                        <a href="https://www.facebook.com/abood.zatae?mibextid=ZbWKwL" target="_blank" class="social-icon" aria-label="Facebook">
+                            <i class="bi bi-facebook"></i>
+                        </a>
+                        <a href="https://www.linkedin.com/in/abood-zatar-181872254/" target="_blank" class="social-icon" aria-label="LinkedIn">
+                            <i class="bi bi-linkedin"></i>
+                        </a>
+                        <a href="https://wa.me/962790729737" target="_blank" class="social-icon" aria-label="WhatsApp">
+                            <i class="bi bi-whatsapp"></i>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Divider -->
+            <hr class="mt-4 mb-3 opacity-50" style="border-color: rgba(255,255,255,0.2);">
+
+            <!-- Copyright -->
+            <div class="copyright text-center text-light">
+                <p class="mb-0" style="font-size: 0.95rem; opacity: 0.85;">
+                    &copy; @DateTime.Now.Year — Built with 💜 by
+                    <a href="https://www.linkedin.com/in/abood-zatar-181872254/" target="_blank" class="text-light fw-bold footer-link">Abood Zatar
+                    </a>
+                </p>
+            </div>
+        </div>
+    </footer>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const profileToggle = document.getElementById('profileToggle');
+            const profileMenu = document.getElementById('profileMenu');
+
+            profileToggle.addEventListener('click', function() {
+                profileMenu.style.display = profileMenu.style.display === 'none' ? 'block' : 'none';
+            });
+
+            // Close the dropdown when clicking outside
+            document.addEventListener('click', function(event) {
+                if (!profileToggle.contains(event.target) && !profileMenu.contains(event.target)) {
+                    profileMenu.style.display = 'none';
+                }
+            });
+        });
+    </script>
+
+
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

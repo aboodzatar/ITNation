@@ -1,0 +1,530 @@
+﻿@model List<iTeam.Models.ITFactoryRequest>
+@{
+    ViewData["Title"] = "IT Factory";
+}
+
+<div class="container shadow gpa-main p-5 mt-5 mb-5 py-5">
+    <h2 class="mb-2 section-title">IT Factory</h2>
+
+    <!-- Last point with button in same row -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-5">
+        <div class="d-flex flex-column gap-2 mb-0">
+            <div class="d-flex align-items-start gap-2">
+                <i class="bi bi-arrow-left-right text-primary mt-1"></i>
+                <span>Exchange courses: Exchange section X with section Y with someone who wants to do that. Just give us the course name, sections details, and your number.</span>
+            </div>
+            <div class="d-flex align-items-start gap-2">
+                <i class="bi bi-search text-warning mt-1"></i>
+                <span>Lost & Found: If something is lost or found, give us the details and your number.</span>
+            </div>
+            <div class="d-flex align-items-start gap-2">
+                <i class="bi bi-people text-success mt-1"></i>
+                <span>Project Groups: If you're searching for a team to work on a project or have a team but need more members, give us your details and someone interested will contact you.</span>
+            </div>
+        </div>
+        <button class="btn main-button" data-bs-toggle="collapse" data-bs-target="#addItemForm">
+            <i class="bi bi-plus-lg"></i> Add New
+        </button>
+    </div>
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+    }
+    <!-- Add Item Form -->
+    <div id="addItemForm" class="add-item-form collapse mb-5 p-4 border rounded shadow-sm">
+        <form id="dynamicForm" asp-controller="ITFactory" asp-action="CreateRequest" method="post" class="needs-validation">
+            <!-- Type Selection -->
+            <div class="mb-3">
+                <label for="itemType" class="form-label">Select Request Type:</label>
+                <select id="itemType" name="RequestType" class="form-select" onchange="handleTypeChange()" required>
+                    <option value="">Choose...</option>
+                    <option value="ExchangeCourses">Exchange Course</option>
+                    <option value="LostFound">Lost & Found</option>
+                    <option value="ProjectTeam">Project Group</option>
+                </select>
+            </div>
+
+            <!-- Dynamic Fields -->
+            <div id="dynamicFields"></div>
+
+            <!-- Submit Button -->
+            <button type="submit" class="btn main-button w-100 mt-3">Submit Request</button>
+        </form>
+    </div>
+
+    @* <!-- Search Bar --> *@
+    @* <div class="input-group mb-4 w-50 mx-auto"> *@
+    @*     <span class="input-group-text"><i class="bi bi-search"></i></span> *@
+    @*     <input type="text" id="searchInput" class="form-control" placeholder="Search..."> *@
+    @* </div> *@
+
+   
+
+    <!-- Tab Navigation -->
+    <ul class="nav nav-tabs mb-4 mt-5" id="itFactoryTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="exchange-tab" data-bs-toggle="tab" data-bs-target="#exchange" type="button" role="tab" aria-controls="exchange" aria-selected="true">
+                Exchange Courses
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="lostfound-tab" data-bs-toggle="tab" data-bs-target="#lostfound" type="button" role="tab" aria-controls="lostfound" aria-selected="false">
+                Lost & Found
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="project-tab" data-bs-toggle="tab" data-bs-target="#project" type="button" role="tab" aria-controls="project" aria-selected="false">
+                Project Groups
+            </button>
+        </li>
+    </ul>
+
+    <!-- Tab Content -->
+    <div class="tab-content" id="itFactoryTabsContent">
+
+        <!-- Exchange Courses Tab -->
+        <div class="tab-pane fade show active" id="exchange" role="tabpanel" aria-labelledby="exchange-tab">
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover align-middle text-center">
+                    <thead class="fw-bold text-light text-center align-middle" >
+                        <tr>
+                            <th scope="col">Subject Name</th>
+                            <th scope="col">Description</th>
+                            <th scope="col">Contact</th>
+                        </tr>
+                    </thead>
+                    <tbody id="exchangeBody" class="text-center align-middle">
+                        @{
+                            var exchangeItems = Model?.Where(r => r.RequestType == "ExchangeCourses").ToList();
+                            if (exchangeItems != null && exchangeItems.Count > 0)
+                            {
+                                foreach (var item in exchangeItems)
+                                {
+                                    <tr>
+                                        <td>@item.Title</td>
+                                        <td>@item.Details</td>
+                                        <td><a href="@item.WhatsAppLink" target="_blank">WhatsApp Link</a></td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="4" class="text-muted">No exchange requests found.</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Lost & Found Tab -->
+        <div class="tab-pane fade" id="lostfound" role="tabpanel" aria-labelledby="lostfound-tab">
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover align-middle text-center">
+                    <thead class="fw-bold text-light text-center align-middle" >
+                        <tr>
+                            <th scope="col">Item</th>
+                            <th scope="col">Details</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Contact</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lostfoundBody" class="text-center align-middle">
+                        @{
+                            var lostItems = Model?.Where(r => r.RequestType == "LostFound").ToList();
+                            if (lostItems != null && lostItems.Count > 0)
+                            {
+                                foreach (var item in lostItems)
+                                {
+                                    <tr>
+                                        <td>@item.Title</td>
+                                        <td>@item.Details</td>
+                                        <td>
+                                            <span class="status-badge status-@((bool)item.IsLost ? "lost" : "found")">
+                                                @((item.IsLost != null && item.IsLost == true)? "Lost" : "Found")
+                                            </span>
+                                        </td>
+                                        <td><a href="@item.WhatsAppLink" target="_blank">WhatsApp Link</a></td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="4" class="text-muted">No lost items found.</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Project Groups Tab -->
+        <div class="tab-pane fade" id="project" role="tabpanel" aria-labelledby="project-tab">
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover align-middle text-center">
+                    <thead class="fw-bold text-light text-center align-middle" >
+                        <tr>
+                            <th scope="col">Project Title</th>
+                            <th scope="col">Description</th>
+                            <th scope="col">Contact</th>
+                        </tr>
+                    </thead>
+                    <tbody id="projectBody" class="text-center align-middle">
+                        @{
+                            var projectItems = Model?.Where(r => r.RequestType == "ProjectTeam").ToList();
+                            if (projectItems != null && projectItems.Count > 0)
+                            {
+                                foreach (var item in projectItems)
+                                {
+                                    <tr>
+                                        <td>@item.Title</td>
+                                        <td>@item.Details</td>
+                                        <td><a href="@item.WhatsAppLink" target="_blank">WhatsApp Link</a></td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="4" class="text-muted">No projects available.</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="myModal" tabindex="-1" aria-labelledby="gpaModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="gpaModalLabel">Add New IT Factory Request</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p id="gpaResult" class="fs-5 fw-bold text-center"></p>
+            </div>
+            <div class="modal-footer justify-content-center ">
+                <button type="button" class="btn btn-success" data-bs-dismiss="modal">Ok</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+
+    .add-item-form {
+        color: var(--grn) !important;
+        font-weight:bold;
+    }
+
+    /* Tab Navigation - Custom Styling */
+    .nav-tabs .nav-link {
+        color: var(--wit) !important; /* White for inactive tabs */
+        font-weight: normal;
+        border: none; /* Optional: remove default border */
+        padding: 0.8rem 1.2rem;
+        margin-right: 1rem;
+        position: relative;
+        transition: all 0.2s ease;
+    }
+
+    .nav-tabs .nav-link.active {
+        color: var(--grn) !important; /* White for inactive tabs */
+        font-weight: bold !important;
+        background: transparent;
+        border: none;
+    }
+
+    /* Optional: Add a subtle bottom indicator for active tab */
+    .nav-tabs .nav-link.active::after {
+        content: '';
+        position: absolute;
+        bottom: -8px;
+        left: 0;
+        width: 100%;
+        height: 3px;
+        background: var(--bright-green);
+        border-radius: 2px;
+    }
+
+    /* Optional: Remove default Bootstrap tab border */
+    .nav-tabs {
+        border: none;
+        border-bottom: none;
+    }
+
+    /* Status Badges */
+    .status-badge {
+        padding: 0.4em 0.6em;
+        border-radius: 6px;
+        font-size: 0.85rem;
+        font-weight: bold;
+        text-transform: uppercase;
+        background: var(--light-grn);
+        color: var(--grn);
+        box-shadow: 0 2px 4px rgba(58, 42, 90, 0.1);
+    }
+
+    .status-lost {
+        background-color: #ffecec;
+        color: var(--rd);
+        border: 1px solid rgba(221, 61, 61, 0.2);
+    }
+
+    .status-found {
+        background-color: var(--light-grn);
+        color: var(--bright-green);
+        border: 1px solid rgba(147, 112, 219, 0.3);
+    }
+
+  
+
+    /* Table Header */
+    .table-responsive thead th {
+        background-color: var(--light-grn);
+        color: var(--grn);
+        font-weight: bold;
+        border-bottom: 2px solid var(--bright-green);
+    }
+
+    /* Form Select */
+    .form-select {
+        background-color: var(--light-grn) !important;
+        border: 1px solid rgba(147, 112, 219, 0.3) !important;
+        color: var(--grn) !important;
+        padding: 0.5rem 1rem !important;
+        border-radius: 8px !important;
+        transition: all 0.2s ease;
+    }
+
+    .form-select:focus {
+        border-color: var(--bright-green) !important;
+        box-shadow: 0 0 0 0.25rem rgba(147, 112, 219, 0.25) !important;
+    }
+
+    .table-responsive tbody tr:hover {
+        background: var(--bright-green) !important;
+    }
+
+    .form-label {
+        color:var(--wit);
+    }
+
+
+
+</style>
+
+<script>
+    const grades = {
+        "A": 4.0,
+        "A-": 3.75,
+        "B+": 3.5,
+        "B": 3.0,
+        "B-": 2.75,
+        "C+": 2.5,
+        "C": 2.0,
+        "C-": 1.75,
+        "D+": 1.5,
+        "D": 1.25,
+        "D-": 1.0,
+        "F": 0.5
+    };
+
+    // Function to dynamically generate form fields based on request type
+    function handleTypeChange() {
+        const type = document.getElementById("itemType").value;
+        const container = document.getElementById("dynamicFields");
+        container.innerHTML = '';
+
+        if (type === "ExchangeCourses") {
+            container.innerHTML = `
+                <div class="mb-3">
+                    <label for="title" class="form-label">Course Name</label>
+                    <input type="text" class="form-control" name="title" placeholder="e.g., Web Development" required />
+                    <small class="form-text d-block text-light text-opacity-50 mt-1">This will appear as Subject Name.</small>
+                </div>
+                <div class="mb-3">
+                    <label for="details" class="form-label">Details</label>
+                    <textarea class="form-control" name="details" rows="3" placeholder="e.g., Sec 1 with Sec 2" required></textarea>
+                </div>
+                <div class="mb-3">
+                    <label for="whatsAppLink" class="form-label">WhatsApp Link</label>
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="whatsAppLink"
+                        name="whatsAppLink"
+                        value="https://wa.me/962"
+                        placeholder="https://wa.me/962 + 9 digits"
+                        required
+                        minlength="26"
+                        maxlength="26"
+                    />
+                    <div class="form-text text-light text-opacity-50">
+                        Enter your 9-digit Jordanian mobile number (e.g., 790528268)
+                    </div>
+                </div>
+            `;
+        } else if (type === "LostFound") {
+            container.innerHTML = `
+                <div class="mb-3">
+                    <label for="title" class="form-label">Item Title</label>
+                    <input type="text" class="form-control" name="title" placeholder="e.g., Laptop" required />
+                </div>
+                <div class="mb-3">
+                    <label for="details" class="form-label">Details</label>
+                    <textarea class="form-control" name="details" rows="3" placeholder="e.g., Red laptop bag at library" required></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label d-block">Is this item LOST or FOUND?</label>
+                    <div class="d-flex gap-3">
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="isLost" id="isLost" value="true" checked>
+                            <label class="form-check-label text-light text-opacity-75" for="isLost">Lost</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="isLost" id="isFound" value="false">
+                            <label class="form-check-label text-light text-opacity-75" for="isFound">Found</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label for="whatsAppLink" class="form-label">WhatsApp Link</label>
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="whatsAppLink"
+                        name="whatsAppLink"
+                        value="https://wa.me/962"
+                        placeholder="https://wa.me/962 + 9 digits"
+                        required
+                        minlength="26"
+                        maxlength="26"
+                    />
+                    <div class="form-text text-light text-opacity-50">
+                        Enter your 9-digit Jordanian mobile number (e.g., 790528268)
+                    </div>
+                </div>
+            `;
+        } else if (type === "ProjectTeam") {
+            container.innerHTML = `
+                <div class="mb-3">
+                    <label for="title" class="form-label">Project Title</label>
+                    <input type="text" class="form-control" name="title" placeholder="e.g., Web Application" required />
+                </div>
+                <div class="mb-3">
+                    <label for="details" class="form-label">Project Description</label>
+                    <textarea class="form-control" name="details" rows="3" placeholder="e.g., Dashboard using React" required></textarea>
+                </div>
+                <div class="mb-3">
+                    <label for="whatsAppLink" class="form-label">WhatsApp Link</label>
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="whatsAppLink"
+                        name="whatsAppLink"
+                        value="https://wa.me/962"
+                        placeholder="https://wa.me/962 + 9 digits"
+                        required
+                        minlength="26"
+                        maxlength="26"
+                    />
+                    <div class="form-text text-light text-opacity-50">
+                        Enter your 9-digit Jordanian mobile number (e.g., 790528268)
+                    </div>
+                </div>
+            `;
+        }
+    }
+
+    // Search Input Filtering
+    const searchInput = document.getElementById('searchInput');
+    const deptFilter = document.getElementById('majors');
+
+    function filterTable(tabId) {
+        const filter = searchInput.value.toLowerCase().trim();
+        const selectedDept = deptFilter.value;
+
+        document.querySelectorAll(`#${tabId} tbody tr`).forEach(row => {
+            const cells = row.getElementsByTagName('td');
+            let matchSearch = false;
+            let matchDept = selectedDept === 'All';
+
+            Array.from(cells).forEach(cell => {
+                if (cell.textContent.toLowerCase().includes(filter)) {
+                    matchSearch = true;
+                }
+            });
+
+            const dept = row.getAttribute('data-dept');
+            if (selectedDept !== 'All' && dept) {
+                matchDept = dept === selectedDept;
+            }
+
+            row.style.display = (matchSearch && matchDept) ? '' : 'none';
+        });
+    }
+
+    searchInput.addEventListener('input', () => {
+        const activeTab = document.querySelector('.tab-pane.show.active').id;
+        filterTable(activeTab);
+    });
+
+    deptFilter.addEventListener('change', () => {
+        const activeTab = document.querySelector('.tab-pane.show.active').id;
+        filterTable(activeTab);
+    });
+
+    // Dynamic Form Submission
+    document.getElementById("dynamicForm").addEventListener("submit", function(e) {
+        e.preventDefault();
+        const form = e.target;
+        if (!form.checkValidity()) {
+            form.classList.add('was-validated');
+            return;
+        }
+
+        // Hide form after submission
+        const collapseElement = document.getElementById('addItemForm');
+        const bsCollapse = new bootstrap.Collapse(collapseElement);
+        bsCollapse.hide();
+
+        // Show thank you message
+        const thankYou = document.getElementById("thankYouMessage");
+        thankYou.classList.remove("d-none");
+
+        // Clear form
+        form.reset();
+        form.classList.remove('was-validated');
+    });
+
+    // Initialize default tab content
+    document.addEventListener("DOMContentLoaded", function () {
+
+        // Apply initial filtering
+        const activeTab = document.querySelector('.tab-pane.show.active').id;
+        filterTable(activeTab);
+
+        // Handle tab changes
+        document.querySelectorAll('[data-bs-toggle="tab"]').forEach(tab => {
+            tab.addEventListener('shown.bs.tab', function (event) {
+                const tabId = event.target.getAttribute('data-bs-target').substring(1); // Remove '#' to get ID
+                filterTable(tabId);
+            });
+        });
+    });
+</script>

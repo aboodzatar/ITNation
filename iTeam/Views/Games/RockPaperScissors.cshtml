@@ -1,0 +1,356 @@
+﻿@{
+    ViewData["Title"] = "Rock Paper Scissors";
+}
+
+<style>
+    .rps-container {
+        background: var(--light-grn);
+        border-radius: 24px;
+        padding: 2.5rem;
+        box-shadow: 0 12px 36px rgba(58, 42, 90, 0.18);
+        max-width: 800px;
+        width: 100%;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .game-title {
+        color: var(--grn);
+        font-weight: 800;
+        margin-bottom: 1.5rem;
+        font-size: 2.4rem;
+    }
+
+    .choices-container {
+        position: relative;
+        width: 100%;
+        height: 300px;
+        margin: 2rem 0;
+        cursor: pointer;
+        overflow: hidden;
+        border-radius: 20px;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+        background: #1a004d; /* Dark purple to match image background */
+    }
+
+    .choices-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+        transition: transform 0.3s ease;
+=
+    }
+
+        .choices-image:hover {
+            transform: scale(1.02);
+        }
+
+    .choice-area {
+        position: absolute;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+        .choice-area:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+        }
+
+        .choice-area.rock {
+            top: 0;
+            left: 0;
+            width: 33.33%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .choice-area.paper {
+            top: 0;
+            left: 33.33%;
+            width: 33.33%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .choice-area.scissors {
+            top: 0;
+            left: 66.66%;
+            width: 33.33%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+    .choice-label {
+        font-size: 1.4rem;
+        font-weight: 800;
+        margin-top: 10px;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        transition: all 0.3s ease;
+    }
+
+    .choice-area.rock .choice-label {
+        color: #ff40ff; /* Pink for Rock */
+    }
+
+    .choice-area.paper .choice-label {
+        color: #00e6b8; /* Teal for Paper */
+    }
+
+    .choice-area.scissors .choice-label {
+        color: #0080ff; /* Blue for Scissors */
+    }
+
+    .result-area {
+        margin: 2rem 0;
+        min-height: 100px;
+    }
+
+    .vs-text {
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: var(--grn);
+        margin: 1.5rem 0;
+        opacity: 0.7;
+    }
+
+    .player-choice, .computer-choice {
+       
+        text-align: center;
+        font-weight:bold;
+        color: var(--grn);
+    }
+
+    .choice-display {
+        width: 120px;
+        height: 120px;
+        margin: 0 auto 10px;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+        background-color:transparent;
+    }
+
+        .choice-display img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+    .result-message {
+        font-size: 1.5rem;
+        font-weight: 800;
+        margin-top: 1.5rem;
+        padding: 16px;
+        border-radius: 16px;
+        min-height: 70px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.4s ease;
+    }
+
+        .result-message.show {
+            opacity: 1;
+        }
+
+    .win {
+        background: rgba(220, 255, 220, 0.8);
+        color: #2e7d32;
+    }
+
+    .lose {
+        background: rgba(255, 220, 220, 0.8);
+        color: #c62828;
+    }
+
+    .tie {
+        background: rgba(230, 230, 255, 0.8);
+        color: #311b92;
+    }
+
+    .score-board {
+        background: white;
+        border-radius: 16px;
+        padding: 16px;
+        margin: 1.5rem 0;
+        font-weight: 700;
+        color: var(--grn);
+        font-size: 1.2rem;
+    }
+
+    .reset-btn {
+        background: linear-gradient(135deg, var(--bright-green) 0%, var(--bright-green-hover) 100%);
+        color: white;
+        border: none;
+        padding: 12px 32px;
+        font-size: 1.1rem;
+        font-weight: 700;
+        border-radius: 50px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 6px 20px rgba(147, 112, 219, 0.4);
+        margin-top: 1rem;
+    }
+
+        .reset-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(75, 0, 130, 0.5);
+        }
+
+    @@media (max-width: 768px) {
+        .rps-container {
+            padding: 1.8rem;
+        }
+
+        .game-title {
+            font-size: 2rem;
+        }
+
+        .choices-container {
+            height: 250px;
+        }
+
+        .choice-label {
+            font-size: 1.2rem;
+        }
+    }
+</style>
+
+<main class="container d-flex flex-column align-items-center mt-5 mb-5">
+    <div class="rps-container">
+        <h1 class="game-title">Rock Paper Scissors</h1>
+
+        <div class="score-board d-flex justify-content-around align-content-center">
+            <div>You: <span id="user-score">0</span></div>
+            <div>Computer: <span id="comp-score">0</span></div>
+        </div>
+
+        <div class="choices-container">
+            <img src="~/img/rock-paper-scissors-hand-icons.png" alt="Rock Paper Scissors Choices" class="choices-image" id="choices-image">
+
+            <!-- Clickable areas on the image -->
+            <div class="choice-area rock" data-choice="rock"></div>
+            <div class="choice-area paper" data-choice="paper"></div>
+            <div class="choice-area scissors" data-choice="scissors"></div>
+        </div>
+
+        <div class="result-area container">
+            <div class="vs-text text-center mb-3">VS</div>
+
+            <div class="row justify-content-center align-items-center">
+                <!-- Player Choice -->
+                <div class="col-6 text-center player-choice">
+                    <div class="choice-display" id="user-choice"></div>
+                    <div>You</div>
+                </div>
+
+                <!-- Computer Choice -->
+                <div class="col-6 text-center computer-choice">
+                    <div class="choice-display" id="comp-choice"></div>
+                    <div>Computer</div>
+                </div>
+            </div>
+
+            <div class="result-message text-center mt-3" id="result-message"></div>
+        </div>
+
+
+        <button id="reset-btn" class="reset-btn">Reset Score</button>
+    </div>
+</main>
+
+<script>
+    const choices = ['rock', 'paper', 'scissors'];
+    let userScore = 0;
+    let compScore = 0;
+
+    const choiceAreas = document.querySelectorAll('.choice-area');
+    const userChoiceEl = document.getElementById('user-choice');
+    const compChoiceEl = document.getElementById('comp-choice');
+    const resultMessage = document.getElementById('result-message');
+    const userScoreEl = document.getElementById('user-score');
+    const compScoreEl = document.getElementById('comp-score');
+    const resetBtn = document.getElementById('reset-btn');
+
+
+    const choiceImages = {
+        rock: `<img alt="Rock" src="@Url.Content("~/img/rock.png")" style="width:100%;height:100%;object-fit:contain;" />`,
+        paper: `<img alt="Paper" src="@Url.Content("~/img/paper.png")" style="width:100%;height:100%;object-fit:contain;" />`,
+        scissors: `<img alt="Scissors" src="@Url.Content("~/img/scissors.png")" style="width:100%;height:100%;object-fit:contain;" />`
+    };
+    function getComputerChoice() {
+        return choices[Math.floor(Math.random() * choices.length)];
+    }
+
+    function determineWinner(user, comp) {
+        if (user === comp) return 'tie';
+        if (
+            (user === 'rock' && comp === 'scissors') ||
+            (user === 'paper' && comp === 'rock') ||
+            (user === 'scissors' && comp === 'paper')
+        ) {
+            return 'win';
+        }
+        return 'lose';
+    }
+
+    function playRound(userChoice) {
+        const compChoice = getComputerChoice();
+
+        // Display choices using clip-path to show only the relevant part of the image
+        userChoiceEl.innerHTML = choiceImages[userChoice];
+        compChoiceEl.innerHTML = choiceImages[compChoice];
+
+        // Determine result
+        const result = determineWinner(userChoice, compChoice);
+
+        // Update score
+        if (result === 'win') {
+            userScore++;
+            resultMessage.textContent = "🎉 You Win!";
+            resultMessage.className = "result-message win show";
+        } else if (result === 'lose') {
+            compScore++;
+            resultMessage.textContent = "💀 You Lose!";
+            resultMessage.className = "result-message lose show";
+        } else {
+            resultMessage.textContent = "🤝 It's a Tie!";
+            resultMessage.className = "result-message tie show";
+        }
+
+        // Update score display
+        userScoreEl.textContent = userScore;
+        compScoreEl.textContent = compScore;
+    }
+
+    // Event listeners for clickable areas
+    choiceAreas.forEach(area => {
+        area.addEventListener('click', () => {
+            const choice = area.getAttribute('data-choice');
+            playRound(choice);
+        });
+    });
+
+    resetBtn.addEventListener('click', () => {
+        userScore = 0;
+        compScore = 0;
+        userScoreEl.textContent = '0';
+        compScoreEl.textContent = '0';
+        userChoiceEl.innerHTML = '';
+        compChoiceEl.innerHTML = '';
+        resultMessage.className = 'result-message';
+        resultMessage.textContent = '';
+    });
+</script>

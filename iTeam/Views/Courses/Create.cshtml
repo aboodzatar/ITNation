@@ -1,0 +1,144 @@
+﻿@model iTeam.Models.CourseFormModel
+@{
+    ViewData["Title"] = "Create New Course";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-5 shadow gpa-main p-4 mb-5">
+    <h2 class="mb-4 section-title">Create New Course</h2>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    <form id="courseForm" method="post" asp-action="Create">
+        <!-- Course Fields -->
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" required />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Department" class="form-label"></label>
+                <select asp-for="Department" class="form-select" required>
+                    <option value="">-- Select Department --</option>
+                    <option value="CS">CS</option>
+                    <option value="AI">AI</option>
+                    <option value="CIS">CIS</option>
+                    <option value="CYS">CYS</option>
+                    <option value="DS">DS</option>
+                    <option value="BIT">BIT</option>
+                </select>
+                <span asp-validation-for="Department" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Description" class="form-label"></label>
+            <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label asp-for="WhatsAppGroupLink" class="form-label"></label>
+                <input asp-for="WhatsAppGroupLink" class="form-control" />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="AdvSection" class="form-label"></label>
+                <input asp-for="AdvSection" class="form-control" />
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ReminderDate" class="form-label"></label>
+            <input asp-for="ReminderDate" type="date" class="form-control" />
+        </div>
+
+        <!-- Dynamic Resources Section -->
+        <h4 class="section-title">Resources</h4>
+        <div id="resourcesContainer">
+            <!-- Initial resource input -->
+            <div class="resource-group row g-3 mb-2 align-items-center">
+                <div class="col-md-4">
+                    <input type="text" name="Resources[0].Name" placeholder="Resource Name" class="form-control" required />
+                </div>
+                <div class="col-md-4">
+                    <input type="url" name="Resources[0].Url" placeholder="Google Drive Link" class="form-control" required />
+                </div>
+                <div class="col-md-3">
+                    <select name="Resources[0].ResourceType" class="form-select" required>
+                        <option value="">Select Type</option>
+                        <option value="TestBank">TestBank</option>
+                        <option value="Video">Video</option>
+                        <option value="StudyResource">StudyResource</option>
+                    </select>
+                </div>
+                <div class="col-md-1 d-flex align-items-end">
+                    <button type="button" class="btn btn-danger btn-sm remove-resource">❌</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-grid gap-2 mb-4">
+            <button type="button" id="addResourceBtn" class="btn btn-outline-primary">+ Add Resource</button>
+        </div>
+
+        <div class="d-grid gap-2">
+            <button type="submit" class="btn main-button">Create Course</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        let resourceCount = 0;
+
+        document.getElementById("addResourceBtn").addEventListener("click", function () {
+            resourceCount++;
+            const container = document.getElementById("resourcesContainer");
+
+            const div = document.createElement("div");
+            div.className = "resource-group row g-3 mb-2 align-items-center";
+
+            div.innerHTML = `
+                <div class="col-md-4">
+                    <input type="text" name="Resources[${resourceCount}].Name" placeholder="Resource Name" class="form-control" required />
+                </div>
+                <div class="col-md-4">
+                    <input type="url" name="Resources[${resourceCount}].Url" placeholder="Google Drive Link" class="form-control" required />
+                </div>
+                <div class="col-md-3">
+                    <select name="Resources[${resourceCount}].ResourceType" class="form-select" required>
+                        <option value="">Select Type</option>
+                        <option value="TestBank">TestBank</option>
+                        <option value="Video">Video</option>
+                        <option value="StudyResource">StudyResource</option>
+                    </select>
+                </div>
+                <div class="col-md-1 d-flex align-items-end">
+                    <button type="button" class="btn btn-danger btn-sm remove-resource">❌</button>
+                </div>
+            `;
+
+            container.appendChild(div);
+
+            // Enable delete button
+            div.querySelector(".remove-resource").addEventListener("click", function () {
+                div.remove();
+            });
+        });
+
+        // Remove buttons
+        document.querySelectorAll(".remove-resource").forEach(btn => {
+            btn.addEventListener("click", function () {
+                btn.closest(".resource-group").remove();
+            });
+        });
+    </script>
+}

@@ -1,0 +1,410 @@
+﻿@{
+    ViewData["Title"] = "Binary/Hex Converter Challenge";
+}
+
+<style>
+    .converter-container {
+        background: var(--light-grn);
+        border-radius: 24px;
+        padding: 2.5rem;
+        box-shadow: 0 12px 36px rgba(58, 42, 90, 0.18);
+        max-width: 600px;
+        width: 100%;
+        text-align: center;
+    }
+
+    .game-title {
+        color: var(--grn);
+        font-weight: 800;
+        margin-bottom: 1.5rem;
+        font-size: 2.2rem;
+    }
+
+    .mode-buttons {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        margin: 1.5rem 0;
+        flex-wrap: wrap;
+    }
+
+    .mode-btn {
+        padding: 10px 20px;
+        border: 2px solid var(--bright-green);
+        background: white;
+        color: var(--grn);
+        font-weight: 700;
+        border-radius: 50px;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        min-width: 120px;
+    }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, var(--bright-green) 0%, var(--bright-green-hover) 100%);
+            color: white;
+            border-color: var(--bright-green);
+            box-shadow: 0 6px 16px rgba(147, 112, 219, 0.3);
+        }
+
+        .mode-btn:hover:not(.active) {
+            background: rgba(240, 230, 255, 0.4);
+            transform: translateY(-2px);
+        }
+
+    .challenge-area {
+        background: white;
+        border-radius: 20px;
+        padding: 24px;
+        margin: 1.8rem 0;
+        box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+    }
+
+    .challenge-text {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: var(--grn);
+        margin-bottom: 20px;
+        min-height: 40px;
+    }
+
+    .input-group {
+        display: flex;
+        gap: 12px;
+        margin: 0 auto;
+        max-width: 400px;
+    }
+
+    #answer-input {
+        flex: 1;
+        padding: 14px 20px;
+        border: 2px solid var(--bright-green);
+        border-radius: 16px;
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--grn);
+        background: white;
+        text-align: center;
+        text-transform: lowercase;
+    }
+
+        #answer-input:focus {
+            outline: none;
+            border-color: var(--bright-green-hover);
+            box-shadow: 0 0 0 3px rgba(147, 112, 219, 0.3);
+        }
+
+    #submit-btn {
+        background: linear-gradient(135deg, var(--bright-green) 0%, var(--bright-green-hover) 100%);
+        color: white;
+        border: none;
+        padding: 0 28px;
+        font-size: 1.1rem;
+        font-weight: 700;
+        border-radius: 16px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 6px 20px rgba(147, 112, 219, 0.4);
+    }
+
+        #submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(75, 0, 130, 0.5);
+        }
+
+    .timer {
+        font-weight: 800;
+        font-size: 1.3rem;
+        color: var(--grn);
+        margin: 1.2rem 0;
+        padding: 12px;
+        background: rgba(240, 230, 255, 0.6);
+        border-radius: 16px;
+        display: inline-block;
+    }
+
+    .result-message {
+        font-size: 1.5rem;
+        font-weight: 800;
+        margin: 1.5rem 0;
+        padding: 16px;
+        border-radius: 16px;
+        min-height: 70px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.4s ease;
+    }
+
+        .result-message.show {
+            opacity: 1;
+        }
+
+    .correct {
+        background: rgba(220, 255, 220, 0.8);
+        color: #2e7d32;
+    }
+
+    .incorrect {
+        background: rgba(255, 220, 220, 0.8);
+        color: #c62828;
+    }
+
+    .next-btn {
+        background: linear-gradient(135deg, var(--bright-green) 0%, var(--bright-green-hover) 100%);
+        color: white;
+        border: none;
+        padding: 14px 40px;
+        font-size: 1.2rem;
+        font-weight: 700;
+        border-radius: 50px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 6px 20px rgba(147, 112, 219, 0.4);
+        margin-top: 1rem;
+    }
+
+        .next-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(75, 0, 130, 0.5);
+        }
+
+    @@media (max-width: 576px) {
+        .converter-container {
+            padding: 1.8rem;
+        }
+
+        .game-title {
+            font-size: 1.8rem;
+        }
+
+        .mode-buttons {
+            gap: 8px;
+        }
+
+        .mode-btn {
+            padding: 8px 16px;
+            min-width: 100px;
+            font-size: 0.9rem;
+        }
+
+        .input-group {
+            flex-direction: column;
+        }
+
+        .input-group #answer-input {
+            width:100%;
+        }
+
+        #submit-btn {
+            padding: 14px;
+        }
+    }
+</style>
+
+<main class="container d-flex flex-column align-items-center mt-5 mb-5">
+    <div class="converter-container">
+        <h1 class="game-title">Binary/Hex Converter Challenge</h1>
+
+        <div class="mode-buttons">
+            <button class="mode-btn active" data-mode="dec-bin">D → B</button>
+            <button class="mode-btn" data-mode="bin-dec">B → D</button>
+            <button class="mode-btn" data-mode="dec-hex">D → H</button>
+            <button class="mode-btn" data-mode="hex-dec">H → D</button>
+        </div>
+
+        <div class="timer">Time left: <span id="time-left">30</span>s</div>
+
+
+        <div class="challenge-area">
+            <div class="challenge-text" id="challenge-text">Convert 42 to binary:</div>
+            <div id="binary-note" class="text-muted mb-3" style="font-size: 0.95rem; display: none;">
+                💡 The leftmost digit must be <strong>1</strong> (no leading zeros).
+            </div>
+            <div class="input-group">
+                <input type="text" id="answer-input" placeholder="Your answer..." autocomplete="off">
+                <button id="submit-btn">Submit</button>
+            </div>
+        </div>
+
+
+        <div class="result-message" id="result-message"></div>
+
+        <button id="next-btn" class="next-btn" style="display: none;">Next Challenge</button>
+    </div>
+</main>
+
+<script>
+    let currentMode = 'dec-bin';
+    let currentNumber = 0;
+    let correctAnswer = '';
+    let timeLeft = 15;
+    let timer = null;
+    let gameActive = true;
+
+    const modeButtons = document.querySelectorAll('.mode-btn');
+    const challengeText = document.getElementById('challenge-text');
+    const answerInput = document.getElementById('answer-input');
+    const submitBtn = document.getElementById('submit-btn');
+    const timeLeftEl = document.getElementById('time-left');
+    const resultMessage = document.getElementById('result-message');
+    const nextBtn = document.getElementById('next-btn');
+
+    // Conversion functions
+    function decToBin(num) {
+        return num.toString(2);
+    }
+
+    function binToDec(binStr) {
+        return parseInt(binStr, 2).toString();
+    }
+
+    function decToHex(num) {
+        return num.toString(16).toLowerCase();
+    }
+
+    function hexToDec(hexStr) {
+        return parseInt(hexStr, 16).toString();
+    }
+
+    // Generate new challenge
+    function generateChallenge() {
+        // Clear previous state
+        answerInput.value = '';
+        resultMessage.className = 'result-message';
+        nextBtn.style.display = 'none';
+        gameActive = true;
+
+        // Generate random number (1-100 for decimal, 1-255 for others to keep hex/bin reasonable)
+        let num;
+        switch(currentMode) {
+            case 'dec-bin':
+            case 'dec-hex':
+                num = Math.floor(Math.random() * 100) + 1;
+                break;
+            case 'bin-dec':
+                num = Math.floor(Math.random() * 255) + 1;
+                break;
+            case 'hex-dec':
+                num = Math.floor(Math.random() * 255) + 1;
+                break;
+        }
+        currentNumber = num;
+
+        // Set correct answer and challenge text
+        switch(currentMode) {
+            case 'dec-bin':
+                correctAnswer = decToBin(num);
+                challengeText.textContent = `Convert ${num} to binary:`;
+                break;
+            case 'bin-dec':
+                const bin = decToBin(num);
+                correctAnswer = num.toString();
+                challengeText.textContent = `Convert ${bin} to decimal:`;
+                break;
+            case 'dec-hex':
+                correctAnswer = decToHex(num);
+                challengeText.textContent = `Convert ${num} to hexadecimal:`;
+                break;
+            case 'hex-dec':
+                const hex = decToHex(num);
+                correctAnswer = num.toString();
+                challengeText.textContent = `Convert ${hex} to decimal:`;
+                break;
+        }
+
+        // Start timer
+        timeLeft = 30;
+        timeLeftEl.textContent = timeLeft;
+        clearInterval(timer);
+        timer = setInterval(() => {
+            timeLeft--;
+            timeLeftEl.textContent = timeLeft;
+
+            if (timeLeft <= 0) {
+                clearInterval(timer);
+                gameActive = false;
+                showResult(false, true);
+                nextBtn.style.display = 'inline-block';
+            }
+        }, 1000);
+
+        updateModeNote();
+    }
+
+    function showResult(isCorrect, showAnswer = false) {
+        if (isCorrect) {
+            resultMessage.textContent = "✅ Correct!";
+            resultMessage.className = "result-message correct show";
+        } else {
+            if (showAnswer) {
+                resultMessage.textContent = `❌ Time's up! The answer was: ${correctAnswer}`;
+            } else {
+                resultMessage.textContent = "❌ Incorrect! Try again.";
+            }
+            resultMessage.className = "result-message incorrect show";
+        }
+    }
+    function updateModeNote() {
+        const noteEl = document.getElementById('binary-note');
+        if (currentMode === 'dec-bin') {
+            noteEl.style.display = 'block';
+        } else {
+            noteEl.style.display = 'none';
+        }
+    }
+    function checkAnswer() {
+        if (!gameActive) return;
+
+        const userAnswer = answerInput.value.trim().toLowerCase();
+        if (!userAnswer) return;
+
+        // Validate binary input (only 0s and 1s)
+        if (currentMode === 'dec-bin') {
+            if (!/^[01]+$/.test(userAnswer)) {
+                alert('Please enter a valid binary number (only 0s and 1s)');
+                return;
+            }
+        }
+
+        // Validate hex input (only 0-9, a-f)
+        if (currentMode === 'hex-dec') {
+            if (!/^[0-9a-f]+$/.test(userAnswer)) {
+                alert('Please enter a valid hexadecimal number (0-9, a-f)');
+                return;
+            }
+        }
+
+        if (userAnswer === correctAnswer) {
+            clearInterval(timer);
+            gameActive = false;
+            showResult(true);
+            nextBtn.style.display = 'inline-block';
+        } else {
+            showResult(false, false);
+            // Keep timer running - user can try again
+        }
+    }
+
+    // Event listeners
+    modeButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            modeButtons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentMode = btn.getAttribute('data-mode');
+            updateModeNote();
+            generateChallenge();
+        });
+    });
+
+    submitBtn.addEventListener('click', checkAnswer);
+    answerInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') checkAnswer();
+    });
+
+    nextBtn.addEventListener('click', generateChallenge);
+
+    // Start first challenge
+    generateChallenge();
+</script>

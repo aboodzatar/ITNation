@@ -1,0 +1,125 @@
+﻿@{
+    ViewData["Title"] = "Admin Panel";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .admin-panel {
+        padding: 40px 20px;
+    }
+
+    .card-link {
+        text-decoration: none;
+        color: inherit;
+    }
+
+    .admin-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border-radius: 15px;
+        background-color: #f9f9f9;
+        cursor: pointer;
+    }
+
+        .admin-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+    .admin-card-body {
+        padding: 30px;
+        display: flex;
+        align-items: center;
+    }
+
+    .admin-icon {
+        font-size: 2.5rem;
+        margin-right: 20px;
+        color: var(--grn); /* Matches your theme */
+    }
+
+    .admin-title {
+        font-weight: bold;
+        font-size: 1.25rem;
+    }
+
+    .admin-description {
+        font-size: 0.95rem;
+        color: #555;
+    }
+</style>
+
+<div class="container shadow gpa-main p-5 mt-5 mb-5 py-5 admin-panel">
+    <h2 class="mb-4 section-title">Admin Panel</h2>
+
+    <!-- Instructions -->
+    <div class="alert alert-info mb-4" role="alert">
+        <h5>Instructions:</h5>
+        <p>This panel allows administrators to manage users, courses, doctors, and IT Factory requests.</p>
+        <p><strong>Be careful!</strong> Changes made here affect all users of the system.</p>
+    </div>
+
+    <!-- Cards Row -->
+    <div class="row g-4"> 
+
+        <!-- User Management Card -->
+        <div class="col-md-6 col-lg-3">
+            <a href="@Url.Action("Index", "Users")" class="card-link">
+                <div class="card admin-card">
+                    <div class="card-body admin-card-body">
+                        <i class="bi bi-person-gear admin-icon"></i>
+                        <div>
+                            <h5 class="admin-title">User Management</h5>
+                            <p class="admin-description">Promote/demote users or change their passwords.</p>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Courses Card -->
+        <div class="col-md-6 col-lg-3">
+            <a href="@Url.Action("AllCourses", "Courses")" class="card-link">
+                <div class="card admin-card">
+                    <div class="card-body admin-card-body">
+                        <i class="bi bi-book admin-icon"></i>
+                        <div>
+                            <h5 class="admin-title">Manage Courses</h5>
+                            <p class="admin-description">Add, edit, or delete courses available to users.</p>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Doctors Card -->
+        <div class="col-md-6 col-lg-3">
+            <a href="@Url.Action("AllDoctors", "Doctors")" class="card-link">
+                <div class="card admin-card">
+                    <div class="card-body admin-card-body">
+                        <i class="bi bi-person-vcard admin-icon"></i>
+                        <div>
+                            <h5 class="admin-title">Doctors</h5>
+                            <p class="admin-description">Manage doctor profiles and department information.</p>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <!-- IT Factory Card -->
+        <div class="col-md-6 col-lg-3">
+            <a href="@Url.Action("AllRequests", "ITFactory")" class="card-link">
+                <div class="card admin-card">
+                    <div class="card-body admin-card-body">
+                        <i class="bi bi-briefcase admin-icon"></i>
+                        <div>
+                            <h5 class="admin-title">IT Factory</h5>
+                            <p class="admin-description">Review and manage user requests (IT Factory).</p>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+    </div>
+</div>

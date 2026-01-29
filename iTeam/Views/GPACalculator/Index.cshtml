@@ -1,0 +1,248 @@
+﻿@{
+    ViewData["Title"] = "GPA Calculator";
+}
+
+
+
+<div class="container shadow gpa-main p-5 mt-5 mb-5">
+    <h2 class="mb-2 section-title">Calculate your GPA</h2>
+    <h6 class="mb-5">You can calculate your semester and cumulative GPA and know your grade.</h6>
+
+    <!-- All GPA & Hours Inputs -->
+    <div class="row justify-content-start mb-4">
+        <div class="col-md-3 text-center">
+            <label for="lastGpa" class="form-label">All GPA:</label>
+            <input type="number" id="lastGpa" name="lastGpa"
+                   step="0.01" max="4.00" min="0" value="0"
+                   class="form-control w-100 mx-auto" />
+        </div>
+        <div class="col-md-3 text-center">
+            <label for="lastFullHours" class="form-label">All Hours:</label>
+            <input type="number" id="lastFullHours" name="lastFullHours"
+                   value="0" min="0"
+                   class="form-control w-100 mx-auto" />
+        </div>
+    </div>
+
+    <!-- Cards Container -->
+    <div class="addCardsHere"></div>
+
+    <!-- Buttons Below Cards -->
+    <div class="mt-4 d-flex flex-row align-items-center justify-content-start gap-3">
+        <button type="button" class="btn main-button" onclick="addCard()">+ Add Subject</button>
+        <button type="button" class="btn main-button px-4 py-2" onclick="calculate()">Calculate</button>
+    </div>
+    <div class="mt-4 d-flex flex-column align-items-start justify-content-start gap-3" id="gpaResult"></div>
+
+</div>
+
+<!-- Fullscreen Modal Overlay -->
+<div id="gpaModalOverlay" class="modal-overlay d-none">
+    <div class="modal-content mx-auto my-5 p-4 rounded shadow-lg ms-5 me-5" style="max-width: 400px;">
+        <button id="closeModalBtn" class="btn-close position-absolute top-0 end-0 m-3"></button>
+        <h5 class="fw-bold mb-3">Your Result</h5>
+        <p class="mb-1">Overall GPA: <span id="modal-overall-gpa">0.00</span></p>
+        <p class="mb-1">Semester GPA: <span id="modal-semester-gpa">0.00</span></p>
+        <p class="mb-0">Rate: <strong><span id="modal-result-rate">مقبول</span></strong></p>
+    </div>
+</div>
+
+
+    <script>
+        const grades = {
+            "A": 4.0,
+            "A-": 3.75,
+            "B+": 3.5,
+            "B": 3.0,
+            "B-": 2.75,
+            "C+": 2.5,
+            "C": 2.0,
+            "C-": 1.75,
+            "D+": 1.5,
+            "D": 1.25,
+            "D-": 1.0,
+            "F": 0.5
+        };
+
+        let subjectCount = 0;
+
+        document.addEventListener("DOMContentLoaded", function () {
+            addCard();
+            addCard();
+        });
+
+        function addCard() {
+            const container = document.querySelector('.addCardsHere');
+            subjectCount++;
+
+            const card = document.createElement('div');
+            card.className = 'cardGPA card p-4 mb-4';
+            card.setAttribute('data-subject', subjectCount);
+
+            card.innerHTML = `
+                <button class="card-close-btn" onclick="deleteLastCard(this)">×</button>
+                <h4 class="card-title text-center mb-4">Subject-${subjectCount}</h4>
+                <div class="row g-3">
+                    <div class="col-12 col-md-4">
+                        <label class="form-label">Grade:</label>
+                        <select id="grade-${subjectCount}" class="form-select form-select-sm">
+                            ${Object.keys(grades).map(g => `<option value="${g}">${g}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label class="form-label">Hours:</label>
+                        <select id="hours-${subjectCount}" class="form-select form-select-sm">
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3" selected>3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                            <option value="6">6</option>
+                            <option value="7">7</option>
+                            <option value="8">8</option>
+                            <option value="9">9</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label class="form-label d-block">Did you repeat this course?</label>
+                        <div class="d-flex gap-3">
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="restudied-${subjectCount}" id="restudied-yes-${subjectCount}" value="yes" onclick="toggleLastGrade(${subjectCount}, true)">
+                                <label class="form-check-label" for="restudied-yes-${subjectCount}">Yes</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="restudied-${subjectCount}" id="restudied-no-${subjectCount}" value="no" checked onclick="toggleLastGrade(${subjectCount}, false)">
+                                <label class="form-check-label" for="restudied-no-${subjectCount}">No</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Last Grade Section - Hidden by Default -->
+                    <div class="col-12 last-grade hidden" id="last-grade-container-${subjectCount}">
+                        <label for="last-grade-${subjectCount}" class="form-label">What was your last grade?</label>
+                        <select id="last-grade-${subjectCount}" class="form-select form-select-sm fw-bold">
+                            <option value="C+">C+</option>
+                            <option value="C">C</option>
+                            <option value="C-">C-</option>
+                            <option value="D+">D+</option>
+                            <option value="D">D</option>
+                            <option value="D-">D-</option>
+                            <option value="F">F</option>
+                        </select>
+                    </div>
+                </div>
+            </div>`;
+
+            container.appendChild(card);
+        }
+
+        function deleteLastCard(btn) {
+            const cards = document.querySelectorAll(".addCardsHere .cardGPA");
+            if (cards.length > 0) {
+                cards[cards.length - 1].remove();
+                subjectCount--;
+                reindexCards();
+            }
+        }
+
+        function reindexCards() {
+            const cards = document.querySelectorAll(".addCardsHere .cardGPA");
+            cards.forEach((card, index) => {
+                const newIdx = index + 1;
+                const title = card.querySelector(".card-title");
+                const gradeSelect = card.querySelector("select[id^='grade']");
+                const hoursSelect = card.querySelector("select[id^='hours']");
+                const yesRadio = card.querySelector(`input[type='radio'][name*='${newIdx}']`);
+                const noRadio = card.querySelector(`input[type='radio'][name*='${newIdx}']:not([id*='yes'])`);
+                const lastGradeContainer = card.querySelector(`#last-grade-container-${newIdx}`);
+
+                if (title) title.textContent = `Subject-${newIdx}`;
+                if (gradeSelect) gradeSelect.id = `grade-${newIdx}`;
+                if (hoursSelect) hoursSelect.id = `hours-${newIdx}`;
+                if (yesRadio) yesRadio.setAttribute("onclick", `toggleLastGrade(${newIdx}, true)`);
+                if (noRadio) noRadio.setAttribute("onclick", `toggleLastGrade(${newIdx}, false)`);
+                if (lastGradeContainer) lastGradeContainer.id = `last-grade-container-${newIdx}`;
+            });
+        }
+
+        function toggleLastGrade(subjectIndex, show) {
+            const container = document.getElementById(`last-grade-container-${subjectIndex}`);
+            container.classList.toggle("hidden", !show);
+        }
+
+        function calculate() {
+            const cards = document.querySelectorAll(".addCardsHere .cardGPA");
+            let totalPoints = 0;
+            let totalHours = 0;
+            let points = 0;
+            let hour = 0;
+
+            const lastGpa = parseFloat(document.getElementById('lastGpa').value) || 0;
+            const lastFullHours = parseInt(document.getElementById('lastFullHours').value) || 0;
+
+            totalPoints += lastGpa * lastFullHours;
+            totalHours += lastFullHours;
+
+            cards.forEach((card, idx) => {
+                const i = idx + 1;
+
+                const grade = document.getElementById(`grade-${i}`).value;
+                const hours = parseInt(document.getElementById(`hours-${i}`).value);
+                const isRestudied = document.querySelector(`input[name="restudied-${i}"]:checked`)?.value === "yes";
+
+                if (!grades.hasOwnProperty(grade)) return;
+
+                if (isRestudied) {
+                    const lastGrade = document.getElementById(`last-grade-${i}`)?.value;
+                    if (grades.hasOwnProperty(lastGrade)) {
+                        totalPoints -= grades[lastGrade] * hours;
+                        totalHours -= hours;
+                    }
+                }
+
+                totalPoints += grades[grade] * hours;
+                totalHours += hours;
+                points += grades[grade] * hours;
+                hour += hours;
+            });
+
+            const overallGpa = totalHours > 0 ? (totalPoints / totalHours).toFixed(2) : 0;
+            const semesterGpa = hour > 0 ? (points / hour).toFixed(2) : 0;
+            const resultDiv = document.getElementById("gpaResult");
+               let result = '';
+    if (overallGpa >= 3.65) {
+        result = "Excellent";
+    } else if (overallGpa >= 3.00) {
+        result = "Very good";
+    } else if (overallGpa >= 2.50) {
+        result = "Good";
+    } else if (overallGpa >= 2.00) {
+        result = "Acceptable";
+    } else {
+        result = "Weak";
+    }
+
+        // Set values inside modal
+    document.getElementById("modal-overall-gpa").textContent = overallGpa;
+    document.getElementById("modal-semester-gpa").textContent = semesterGpa;
+    document.getElementById("modal-result-rate").textContent = result;
+
+    // Show modal
+    console.log("Before showing modal");
+    document.getElementById("gpaModalOverlay").classList.remove("d-none");
+    console.log("After showing modal");
+
+
+
+     // Close modal when clicking X or outside
+    document.getElementById("closeModalBtn")?.addEventListener("click", function () {
+        document.getElementById("gpaModalOverlay").classList.add("d-none");
+    });
+
+    document.getElementById("gpaModalOverlay")?.addEventListener("click", function (e) {
+        if (e.target === this) {
+            this.classList.add("d-none");
+        }
+    });
+        }
+    </script>

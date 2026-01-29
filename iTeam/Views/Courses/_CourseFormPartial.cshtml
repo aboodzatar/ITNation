@@ -1,0 +1,128 @@
+﻿@model iTeam.Models.CourseFormModel
+
+<form asp-action="UpdateCourse" method="post">
+    @Html.HiddenFor(m => m.CourseId)
+
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" required />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Department" class="form-label"></label>
+            <select asp-for="Department" class="form-select" required>
+                <option value="">-- Select Department --</option>
+                <option value="CS">CS</option>
+                <option value="AI">AI</option>
+                <option value="CIS">CIS</option>
+                <option value="CYS">CYS</option>
+                <option value="DS">DS</option>
+                <option value="BIT">BIT</option>
+            </select>
+            <span asp-validation-for="Department" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <label asp-for="WhatsAppGroupLink" class="form-label"></label>
+            <input asp-for="WhatsAppGroupLink" class="form-control" />
+        </div>
+        <div class="col-md-6">
+            <label asp-for="AdvSection" class="form-label"></label>
+            <input asp-for="AdvSection" class="form-control" />
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="ReminderDate" class="form-label"></label>
+        <input asp-for="ReminderDate" type="datetime-local" class="form-control" />
+    </div>
+
+    <h4 class="section-title">Resources</h4>
+        <div id="resourcesContainer">
+        <!-- Render the first resource manually using Razor -->
+        @if (Model.Resources != null && Model.Resources.Any())
+        {
+            for (int i = 0; i < Model.Resources.Count; i++)
+            {
+                <div class="resource-group row g-3 mb-2 align-items-center">
+                    <div class="col-md-4">
+                        <input type="text" name="Resources[@i].Name" class="form-control" value="@Model.Resources[i].Name" required />
+                    </div>
+                    <div class="col-md-4">
+                        <input type="url" name="Resources[@i].Url" class="form-control" value="@Model.Resources[i].Url" required />
+                    </div>
+                    <div class="col-md-3">
+                        @if(Model.Resources[i].ResourceType == "TestBank"){
+                        <select name="Resources[@i].ResourceType" class="form-select" required>
+                            <option value="">Select Type</option>
+                            <option value="TestBank" selected>TestBank</option>
+                            <option value="Video" >Video</option>
+                            <option value="StudyResource">StudyResource</option>
+                        </select>
+                        }
+                        else if (Model.Resources[i].ResourceType == "Video"){
+                            <select name="Resources[@i].ResourceType" class="form-select" required>
+                                <option value="">Select Type</option>
+                                <option value="TestBank" >TestBank</option>
+                                <option value="Video" selected>Video</option>
+                                <option value="StudyResource">StudyResource</option>
+                            </select>
+                        }
+                        else{
+                            <select name="Resources[@i].ResourceType" class="form-select" required>
+                                <option value="">Select Type</option>
+                                <option value="TestBank" >TestBank</option>
+                                <option value="Video">Video</option>
+                                <option value="StudyResource" selected>StudyResource</option>
+                            </select>
+                        }
+
+                    </div>
+                    <div class="col-md-1 d-flex align-items-end">
+                        <button type="button" class="btn btn-danger btn-sm remove-resource">❌</button>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="resource-group row g-3 mb-2 align-items-center">
+                <div class="col-md-4">
+                    <input type="text" name="Resources[0].Name" placeholder="Resource Name" class="form-control" required />
+                </div>
+                <div class="col-md-4">
+                    <input type="url" name="Resources[0].Url" placeholder="Google Drive Link" class="form-control" required />
+                </div>
+                <div class="col-md-3">
+                    <select name="Resources[0].ResourceType" class="form-select" required>
+                        <option value="">Select Type</option>
+                        <option value="TestBank">TestBank</option>
+                        <option value="Video">Video</option>
+                        <option value="StudyResource">StudyResource</option>
+                    </select>
+                </div>
+                <div class="col-md-1 d-flex align-items-end">
+                    <button type="button" class="btn btn-danger btn-sm remove-resource">❌</button>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="d-grid gap-2 mb-4">
+        <button type="button" id="addResourceBtn" class="btn btn-outline-primary">+ Add Resource</button>
+    </div>
+
+    <div class="d-grid gap-2">
+        <button type="submit" class="btn main-button">Save Changes</button>
+    </div>
+</form>
+
+  

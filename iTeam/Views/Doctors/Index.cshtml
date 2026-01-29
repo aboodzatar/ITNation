@@ -1,0 +1,1110 @@
+﻿@* @model List<iTeam.Models.Doctor> *@
+@{
+    ViewData["Title"] = "Doctors Emails";
+}
+
+<style>
+
+
+    /* === Base Reset & Typography === */
+
+
+    .docemails h6.text-light {
+        color: #e0d6f0;
+        font-size: 1.05rem;
+        line-height: 1.5;
+    }
+
+    /* === Container === */
+    .gpa-main {
+        background: rgba(25, 15, 45, 0.7); /* Subtle dark backdrop */
+        backdrop-filter: blur(8px);
+        border-radius: 1.5rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        padding: 2.5rem;
+        border: 1px solid rgba(147, 112, 219, 0.2);
+    }
+
+    /* === Controls === */
+    .controls-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.25rem;
+        margin-bottom: 2rem;
+        align-items: center;
+    }
+
+    .search-group {
+        display: flex;
+        flex-grow: 1;
+        max-width: 420px;
+        position: relative;
+        border-radius: 0.75rem;
+        overflow: hidden;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    .search-icon {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--bright-green);
+        font-size: 1.1rem;
+        z-index: 2;
+    }
+
+    .search-input {
+        width: 100%;
+        padding: 0.75rem 1rem 0.75rem 2.5rem;
+        border: none;
+        background: var(--wit);
+        font-size: 1rem;
+        color: var(--grn);
+        outline: none;
+        transition: box-shadow 0.3s;
+    }
+
+        .search-input:focus {
+            box-shadow: 0 0 0 3px rgba(147, 112, 219, 0.3);
+        }
+
+    .filter-form {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .filter-label {
+        font-weight: 600;
+        color: var(--wit);
+        white-space: nowrap;
+        font-size: 0.95rem;
+    }
+
+    .department-select {
+        padding: 0.65rem 1rem;
+        border: 2px solid var(--bright-green);
+        border-radius: 0.75rem;
+        background-color: var(--wit);
+        color: var(--grn);
+        font-weight: 500;
+        cursor: pointer;
+        min-width: 120px;
+        transition: all 0.25s ease;
+    }
+
+        .department-select:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(147, 112, 219, 0.3);
+        }
+
+    /* === Desktop Table === */
+    .doctors-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        margin-top: 1rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .table-header th {
+        background: linear-gradient(135deg, var(--bright-green), #7b5ea7);
+        color: var(--wit);
+        font-weight: 700;
+        padding: 1.1rem 1rem;
+        text-align: center;
+        font-size: 1.05rem;
+        letter-spacing: 0.3px;
+        text-transform: uppercase;
+    }
+
+    .table-body tr {
+        background-color: var(--wit);
+        transition: background-color 0.2s, transform 0.2s;
+    }
+
+
+
+    .table-body td {
+        padding: 1rem;
+        text-align: center;
+        color: var(--grn);
+        font-weight: 500;
+        border-bottom: 1px solid #eee;
+    }
+
+    .table-body tr:last-child td {
+        border-bottom: none;
+    }
+
+    .copy-btn-table {
+        background: var(--light-grn);
+        border: none;
+        color: var(--bright-green);
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 1.1rem;
+        transition: all 0.25s ease;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+    }
+
+        .copy-btn-table:hover {
+            background: var(--bright-green);
+            color: var(--wit);
+            transform: scale(1.1);
+            box-shadow: 0 4px 8px rgba(147, 112, 219, 0.4);
+        }
+
+    /* === Mobile Cards === */
+    .doctor-card {
+        background: var(--wit);
+        border-radius: 16px;
+        padding: 18px;
+        margin-bottom: 16px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        border-left: 4px solid var(--bright-green);
+        transition: all 0.3s ease;
+    }
+
+        .doctor-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 16px rgba(147, 112, 219, 0.25);
+        }
+
+    .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .doctor-name {
+        font-weight: 700;
+        color: var(--grn);
+        margin: 0;
+        font-size: 1.15rem;
+        line-height: 1.3;
+    }
+
+    .dept-badge {
+        background: var(--bright-green);
+        color: var(--wit);
+        padding: 0.35rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .copy-btn-mobile {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: var(--light-grn);
+        color: var(--bright-green);
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 1.2rem;
+        transition: all 0.25s ease;
+        flex-shrink: 0;
+    }
+
+        .copy-btn-mobile:hover {
+            background: var(--bright-green);
+            color: var(--wit);
+            transform: scale(1.1);
+        }
+
+    .card-email .email-link {
+        color: var(--bright-green);
+        font-weight: 600;
+        text-decoration: none;
+        font-size: 1rem;
+        word-break: break-all;
+        display: block;
+        margin-top: 8px;
+        padding: 6px 0;
+    }
+
+
+    .no-doctors {
+        text-align: center;
+        color: #e0d6f0;
+        font-size: 1.1rem;
+        margin-top: 2rem;
+        font-style: italic;
+    }
+
+    /* === Responsive === */
+    @@media (max-width: 1023px) {
+        .desktop-view {
+            display: none !important;
+        }
+
+        .mobile-container {
+            display: block !important;
+        }
+
+        .controls-container {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .filter-form {
+            justify-content: center;
+        }
+    }
+
+    @@media (min-width: 1024px) {
+        .desktop-view {
+            display: block !important;
+        }
+
+        .mobile-container {
+            display: none !important;
+        }
+    }
+
+    @@media (max-width: 767px) {
+        .gpa-main {
+            padding: 1.5rem;
+        }
+
+        .doctor-name {
+            font-size: 1.05rem;
+        }
+
+        .email-link {
+            font-size: 0.95rem;
+        }
+
+        .controls-container {
+            gap: 1rem;
+        }
+    }
+</style>
+
+<div class="docemails mb-5 mt-5">
+    <div class="container shadow gpa-main p-5 mt-5 mb-5 rounded-4" style="background-color: transparent;">
+        <h2 class="mb-2 section-title">Doctors Emails</h2>
+        <h6 class="mb-5 text-light">
+            You can find here all the emails of the doctors of the College of Information Technology at the University of Jordan.
+        </h6>
+
+        <!-- Search & Filter Controls -->
+        <div class="controls-container">
+            <!-- Search Input -->
+            <div class="search-group">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="searchInput" class="search-input" placeholder="Search doctor by name or email...">
+            </div>
+
+            <!-- Department Filter -->
+            <form id="filterForm" class="filter-form">
+                <label class="filter-label" for="majors">Choose a department:</label>
+                <select id="majors" name="major" class="department-select">
+                    <option value="All" selected>All</option>
+                    <option value="CS">CS</option>
+                    <option value="CIS">CIS</option>
+                    <option value="AI">AI</option>
+                    <option value="BIT">BIT</option>
+                </select>
+            </form>
+        </div>
+
+        <!-- === TABLE (Desktop) === -->
+        <div class="table-container desktop-view">
+            <table class="doctors-table">
+                <thead class="table-header">
+                    <tr>
+                        <th scope="col">Doctor Name</th>
+                        <th scope="col">Doctor Email</th>
+                        <th scope="col">Department</th>
+                        <th scope="col">Copy</th>
+                    </tr>
+                </thead>
+                <tbody id="doctorsContainer" class="table-body">
+                    <tr data-dept="CS">
+                        <td>أ.د. عبداللطيف أبودلهوم</td>
+                        <td>a.latif@ju.edu.jo</td>
+                        <td>CS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('a.latif@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="CS">
+                        <td>أ. د. أحمد الشرايعة</td>
+                        <td>sharieh@ju.edu.jo</td>
+                        <td>CS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('sharieh@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="CS">
+                        <td>أ. د. عزام سليط</td>
+                        <td>azzam.sleit@ju.edu.jo</td>
+                        <td>CS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('azzam.sleit@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="CS">
+                        <td>أ. د. باسل محافظة</td>
+                        <td>b.mahafzah@ju.edu.jo</td>
+                        <td>CS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('b.mahafzah@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="CS">
+                        <td>أ.د. حازم الحياري</td>
+                        <td>hazemh@ju.edu.jo</td>
+                        <td>CS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('hazemh@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="CS">
+                        <td>أ. د. عماد صلاح</td>
+                        <td>isalah@ju.edu.jo</td>
+                        <td>CS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('isalah@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="CS">
+                        <td>أ. د. محمد القطاونة</td>
+                        <td>mohd.qat@ju.edu.jo</td>
+                        <td>CS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('mohd.qat@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="CS">
+                        <td>أ. د. صالح الشرايعة</td>
+                        <td>ssharaeh@ju.edu.jo</td>
+                        <td>CS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('ssharaeh@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="CS">
+                        <td>أ. د. سامي السرحان</td>
+                        <td>samiserh@ju.edu.jo</td>
+                        <td>CS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('samiserh@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="CS">
+                        <td>د. أنصار خوري</td>
+                        <td>ansar@ju.edu.jo</td>
+                        <td>CS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('ansar@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="CS">
+                        <td>د. باسمة أحمد الشقيرات</td>
+                        <td>b.shoqurat@ju.edu.jo</td>
+                        <td>CS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('b.shoqurat@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="CS">
+                        <td>د. بلال أبوصالح</td>
+                        <td>b.AbuSalih@ju.edu.jo</td>
+                        <td>CS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('b.AbuSalih@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="CS">
+                        <td>د. هبه سعاده</td>
+                        <td>heba.saadeh@ju.edu.jo</td>
+                        <td>CS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('heba.saadeh@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="CS">
+                        <td>أد. إيمان المومني</td>
+                        <td>i.momani@ju.edu.jo</td>
+                        <td>CS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('i.momani@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="CS">
+                        <td>أ.د. خير الدين صبري</td>
+                        <td>k.sabri@ju.edu.jo</td>
+                        <td>CS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('k.sabri@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="CS">
+                        <td>السيدة لبنى ناصر الدين</td>
+                        <td>lubna@ju.edu.jo</td>
+                        <td>CS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('lubna@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="CS">
+                        <td>د. معن العساف</td>
+                        <td>m_alassaf@ju.edu.jo</td>
+                        <td>CS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('m_alassaf@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="CS">
+                        <td>السيد نبيل العساف</td>
+                        <td>n.alassaf@ju.edu.jo</td>
+                        <td>CS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('n.alassaf@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="CS">
+                        <td>د. شريناز بدّار</td>
+                        <td>s.baddar@ju.edu.jo</td>
+                        <td>CS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('s.baddar@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="CS">
+                        <td>د. أحمد الحويطات</td>
+                        <td>a.hwaitat@ju.edu.jo</td>
+                        <td>CS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('a.hwaitat@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="CS">
+                        <td>د. محمد المعايعة</td>
+                        <td>m.almaiah@ju.edu.jo</td>
+                        <td>CS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('m.almaiah@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="CS">
+                        <td>د. محمد سالم العتوم</td>
+                        <td>m.atoum@ju.edu.jo</td>
+                        <td>CS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('m.atoum@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="CS">
+                        <td>د. عريب أبو الغنم</td>
+                        <td>O.Abualganam@ju.edu.jo</td>
+                        <td>CS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('O.Abualganam@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="CS">
+                        <td>د. عروبة البقاعين</td>
+                        <td>a.bagaeen@ju.edu.jo</td>
+                        <td>CS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('a.bagaeen@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="CIS">
+                        <td>أ. د. محمد بلال الزعبي</td>
+                        <td>mba@ju.edu.jo</td>
+                        <td>CIS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('mba@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="CIS">
+                        <td>أ. د. بسام حمو</td>
+                        <td>b.hammo@ju.edu.jo</td>
+                        <td>CIS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('b.hammo@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="CIS">
+                        <td>د. حمد السوالقة</td>
+                        <td>h.sawalqah@ju.edu.jo</td>
+                        <td>CIS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('h.sawalqah@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="CIS">
+                        <td>د. هدى كراجه</td>
+                        <td>h.karajeh@ju.edu.jo</td>
+                        <td>CIS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('h.karajeh@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="CIS">
+                        <td>د. لؤي النمر</td>
+                        <td>l.nemer@ju.edu.jo</td>
+                        <td>CIS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('l.nemer@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="CIS">
+                        <td>د. محمد أبو شريعة</td>
+                        <td>m.abushariah@ju.edu.jo</td>
+                        <td>CIS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('m.abushariah@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="CIS">
+                        <td>د. موسى الأخرس</td>
+                        <td>mousa.akhras@ju.edu.jo</td>
+                        <td>CIS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('mousa.akhras@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="CIS">
+                        <td>د. رنا يوسف</td>
+                        <td>rana.yousef@ju.edu.jo</td>
+                        <td>CIS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('rana.yousef@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="CIS">
+                        <td>أ. د. أمجد هديب</td>
+                        <td>ahudaib@ju.edu.jo</td>
+                        <td>CIS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('ahudaib@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="CIS">
+                        <td>السيدة أصيل العناني</td>
+                        <td>a.anani@ju.edu.jo</td>
+                        <td>CIS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('a.anani@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="CIS">
+                        <td>د. إسراء الزغول</td>
+                        <td>e.zaghoul@ju.edu.jo</td>
+                        <td>CIS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('e.zaghoul@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="CIS">
+                        <td>د. مروان الطويل</td>
+                        <td>m.alTawil@ju.edu.jo</td>
+                        <td>CIS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('m.alTawil@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="CIS">
+                        <td>د. ريم الفايز</td>
+                        <td>r.alfayez@ju.edu.jo</td>
+                        <td>CIS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('r.alfayez@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="CIS">
+                        <td>السيدة رولا الخالد</td>
+                        <td>r.khalid@ju.edu.jo</td>
+                        <td>CIS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('r.khalid@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="CIS">
+                        <td>السيدة تهاني الخطيب</td>
+                        <td>tahani.khatib@ju.edu.jo</td>
+                        <td>CIS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('tahani.khatib@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="CIS">
+                        <td>السيدة تمارا المراعبة</td>
+                        <td>t.almaraabeh@ju.edu.jo</td>
+                        <td>CIS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('t.almaraabeh@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="CIS">
+                        <td>السيدة ولاء قطيشات</td>
+                        <td>walaa_qutechate@yahoo.com</td>
+                        <td>CIS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('walaa_qutechate@yahoo.com')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="CIS">
+                        <td>السيد يوسف مجدلاوي</td>
+                        <td>ymajdal@ju.edu.jo</td>
+                        <td>CIS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('ymajdal@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="CIS">
+                        <td>د. عبد الباسط عساف</td>
+                        <td>ab.assaf@ju.edu.jo</td>
+                        <td>CIS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('ab.assaf@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="CIS">
+                        <td>د. فارس الصمادي</td>
+                        <td>f.smadi@ju.edu.jo</td>
+                        <td>CIS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('f.smadi@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="CIS">
+                        <td>السيدة فاطمة بدوان</td>
+                        <td>fbadwan@ju.edu.jo</td>
+                        <td>CIS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('fbadwan@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="CIS">
+                        <td>السيدة ألى شلبك</td>
+                        <td>o.shalbak@ju.edu.jo</td>
+                        <td>CIS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('o.shalbak@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="CIS">
+                        <td>السيدة تمارا حموري</td>
+                        <td>tamara@ju.edu.jo</td>
+                        <td>CIS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('tamara@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="CIS">
+                        <td>أ.د. ثائر حمتيني</td>
+                        <td>thamtini@ju.edu.jo</td>
+                        <td>CIS</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('thamtini@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="BIT">
+                        <td>د. علي عبدالله الروضان</td>
+                        <td>a.rodan@ju.edu.jo</td>
+                        <td>BIT</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('a.rodan@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="BIT">
+                        <td>د. بشار عوض الشبول</td>
+                        <td>b.shboul@ju.edu.jo</td>
+                        <td>BIT</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('b.shboul@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="BIT">
+                        <td>د. دانه القضاة</td>
+                        <td>d.qudah@ju.edu.jo</td>
+                        <td>BIT</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('d.qudah@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="BIT">
+                        <td>د. ديمة سليمان</td>
+                        <td>dima.suleiman@ju.edu.jo</td>
+                        <td>BIT</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('dima.suleiman@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="BIT">
+                        <td>أ. د. حامد صقر البدور</td>
+                        <td>h.bdour@ju.edu.jo</td>
+                        <td>BIT</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('h.bdour@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="BIT">
+                        <td>د. ملاك الحسن</td>
+                        <td>M_Alhassan@ju.edu.jo</td>
+                        <td>BIT</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('M_Alhassan@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="BIT">
+                        <td>الآنسة مريم اطريق</td>
+                        <td>m.itriq@ju.edu.jo</td>
+                        <td>BIT</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('m.itriq@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="BIT">
+                        <td>أ.د. أسامة حرفوشي</td>
+                        <td>o.harfoushi@ju.edu.jo</td>
+                        <td>BIT</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('o.harfoushi@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="BIT">
+                        <td>أ.د. رزق السيد</td>
+                        <td>r.alsayyed@ju.edu.jo</td>
+                        <td>BIT</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('r.alsayyed@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="BIT">
+                        <td>د. ربى عبيدات</td>
+                        <td>r.obiedat@ju.edu.jo</td>
+                        <td>BIT</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('r.obiedat@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="BIT">
+                        <td>د. يزن الشمايلة</td>
+                        <td>y.shamaileh@ju.edu.jo</td>
+                        <td>BIT</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('y.shamaileh@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="BIT">
+                        <td>د. محمد الشرايعة</td>
+                        <td>m.alsharaiah@ju.edu.jo</td>
+                        <td>BIT</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('m.alsharaiah@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="BIT">
+                        <td>السيدة سمر السقا</td>
+                        <td>s.alsaqqa@ju.edu.jo</td>
+                        <td>BIT</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('s.alsaqqa@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="BIT">
+                        <td>د. شريف مخادمة</td>
+                        <td>s_makhadmeh@ju.edu.jo</td>
+                        <td>BIT</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('s_makhadmeh@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="BIT">
+                        <td>د. يوسف سنجلاوي</td>
+                        <td>y.sanjalawe@ju.edu.jo</td>
+                        <td>BIT</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('y.sanjalawe@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="AI">
+                        <td>د. تمام السرحان</td>
+                        <td>t_alsarhan@ju.edu.jo</td>
+                        <td>AI</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('t_alsarhan@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="AI">
+                        <td>أ. د. نديم عبيد</td>
+                        <td>obein@ju.edu.jo</td>
+                        <td>AI</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('obein@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="AI">
+                        <td>أ. د. عمر القاضي</td>
+                        <td>o.alkadi@ju.edu.jo</td>
+                        <td>AI</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('o.alkadi@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="AI">
+                        <td>د. مجدي صوالحة</td>
+                        <td>sawalha.majdi@ju.edu.jo</td>
+                        <td>AI</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('sawalha.majdi@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+                    <tr data-dept="AI">
+                        <td>د. ابراهيم الجراح</td>
+                        <td>i.aljarah@ju.edu.jo</td>
+                        <td>AI</td>
+                        <td>
+                            <button class="copy-btn-table" onclick="copyText('i.aljarah@ju.edu.jo')">
+                                📋
+                            </button>
+                        </td>
+                    </tr>
+
+
+                </tbody>
+            </table>
+        </div>
+
+        <!-- === MOBILE CARD VIEW === -->
+        <div class="mobile-container" id="mobileDoctorsContainer"></div>
+    </div>
+</div>
+
+<script>
+    function copyText(emailText) {
+        navigator.clipboard.writeText(emailText).then(() => {
+            // Optional: show a small toast or change icon temporarily
+        });
+    }
+
+    function generateMobileCards() {
+        const rows = document.querySelectorAll("#doctorsContainer tr");
+        const mobileContainer = document.getElementById("mobileDoctorsContainer");
+        mobileContainer.innerHTML = "";
+
+        rows.forEach(row => {
+            const cells = row.getElementsByTagName("td");
+            if (cells.length >= 3) {
+                const name = cells[0].innerText;
+                const email = cells[1].innerText;
+                const dept = cells[2].innerText;
+
+                const card = document.createElement("div");
+                card.className = "doctor-card";
+                card.setAttribute("data-dept", row.getAttribute("data-dept"));
+                card.innerHTML = `
+                    <div class="card-header">
+                        <div>
+                            <h5 class="doctor-name mb-3">${name}</h5>
+                            <span class="dept-badge">${dept}</span>
+                        </div>
+                        <button class="copy-btn-mobile" onclick="copyText('${email}')">
+                            📋
+                        </button>
+                    </div>
+                    <div class="card-email">
+                        <a href="mailto:${email}" class="email-link">
+                            ${email}
+                        </a>
+                    </div>
+                `;
+                mobileContainer.appendChild(card);
+            }
+        });
+    }
+
+    function filterTable() {
+        const search = document.getElementById("searchInput").value.toLowerCase();
+        const dept = document.getElementById("majors").value;
+        const rows = document.querySelectorAll("#doctorsContainer tr");
+
+        rows.forEach(row => {
+            const cells = row.getElementsByTagName("td");
+            const text = Array.from(cells).map(c => c.textContent.toLowerCase()).join(" ");
+            const matchesSearch = text.includes(search);
+            const matchesDept = dept === "All" || row.getAttribute("data-dept") === dept;
+            row.style.display = (matchesSearch && matchesDept) ? "" : "none";
+        });
+
+        generateMobileCards();
+
+        const mobileCards = document.querySelectorAll("#mobileDoctorsContainer .doctor-card");
+        let visible = 0;
+        mobileCards.forEach(card => {
+            const cardText = card.innerText.toLowerCase();
+            const cardDept = card.getAttribute("data-dept");
+            const show = (cardText.includes(search) && (dept === "All" || dept === cardDept));
+            card.style.display = show ? "block" : "none";
+            if (show) visible++;
+        });
+
+        if (visible === 0) {
+            document.getElementById("mobileDoctorsContainer").innerHTML =
+                `<p class="no-doctors">No doctors found</p>`;
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        generateMobileCards();
+        filterTable();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", filterTable);
+    document.getElementById("majors").addEventListener("change", filterTable);
+</script>

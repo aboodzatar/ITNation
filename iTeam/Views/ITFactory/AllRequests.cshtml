@@ -1,0 +1,130 @@
+﻿@model List<iTeam.Models.ITFactoryRequest>
+@{
+    ViewData["Title"] = "Manage IT Factory Requests";
+}
+<div class="container shadow gpa-main p-5 mt-5 mb-5">
+<h2>Manage IT Factory Requests</h2>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+}
+
+<form asp-action="DeleteAllRejectedRequests" method="post" onsubmit="return confirm('Are you sure you want to delete all rejected requests?');">
+    <button type="submit" class="btn btn-danger mb-3">Delete All Rejected Requests</button>
+</form>
+
+<table class="table table-striped table-bordered table-hover">
+    <thead class="thead-dark">
+        <tr>
+            <th>Type</th>
+            <th>Status</th>
+            <th>Name</th>
+            <th>Details</th>
+            <th>Link</th>
+            <th>Admin Notes</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var req in Model)
+        {
+            <tr>
+                <td>@req.RequestType</td>
+                <td>
+                    @{
+                        string badgeClass = req.Status switch
+                        {
+                            "Approved" => "badge bg-success",
+                            "Pending" => "badge bg-warning text-dark",
+                            "Rejected" => "badge bg-danger",
+                            _ => "badge bg-secondary"
+                        };
+                    }
+                    <span class="@badgeClass">@req.Status</span>
+                </td>
+                <td>@req.Title</td>
+                <td>@req.Details</td>
+                    @if (req.RequestType == "StudyMaterial"){
+                        <td>W-Link: @req.WhatsAppLink, G-D-Link: @req.MaterialLink</td>
+
+                    }
+                    else {
+                        <td>@req.WhatsAppLink</td>
+
+                    }
+                <td>
+                    @if (!string.IsNullOrEmpty(req.AdminNotes) && req.AdminNotes != "string")
+                    {
+                        <span class="text-primary">@req.AdminNotes</span>
+                    }
+                    else
+                    {
+                        <span class="text-muted">-</span>
+                    }
+                </td>
+                <td>
+                    <button class="btn btn-sm btn-info" data-bs-toggle="modal" data-bs-target="#updateStatusModal"
+                            data-id="@req.Id" data-status="@req.Status" data-notes="@req.AdminNotes">
+                        Edit
+                    </button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<!-- Modal -->
+<div class="modal fade" id="updateStatusModal" tabindex="-1" aria-labelledby="updateStatusModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="UpdateRequestStatus" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="updateStatusModalLabel">Update Request Status</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="requestId" name="id" />
+                    <div class="mb-3">
+                        <label for="Status" class="form-label">Status</label>
+                        <select class="form-control" id="Status" name="dto.Status">
+                            <option value="Pending">Pending</option>
+                            <option value="Approved">Approved</option>
+                            <option value="Rejected">Rejected</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="AdminNotes" class="form-label">Admin Notes</label>
+                        <textarea class="form-control" id="AdminNotes" name="dto.AdminNotes" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn main-button">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</div>
+
+@section Scripts {
+    <script>
+        var updateStatusModal = document.getElementById('updateStatusModal');
+        updateStatusModal.addEventListener('show.bs.modal', function (event) {
+            var button = event.relatedTarget;
+            var id = button.getAttribute('data-id');
+            var status = button.getAttribute('data-status');
+            var notes = button.getAttribute('data-notes');
+
+            var modalBody = updateStatusModal.querySelector('.modal-body');
+            modalBody.querySelector('#requestId').value = id;
+            modalBody.querySelector('#Status').value = status;
+            modalBody.querySelector('#AdminNotes').value = notes;
+        });
+    </script>
+}

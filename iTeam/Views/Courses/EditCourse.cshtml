@@ -1,0 +1,53 @@
+﻿@model iTeam.Models.CourseFormModel
+@{
+    ViewData["Title"] = "Edit Course";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-5 shadow gpa-main p-4 mb-5">
+    <partial name="_CourseFormPartial" model="Model" />
+</div>
+@section Scripts {
+    <script>
+        let resourceCount = @Model.Resources.Count;
+
+        // Add event listeners to existing "remove-resource" buttons
+        document.querySelectorAll(".remove-resource").forEach(button => {
+            button.addEventListener("click", function () {
+                this.closest(".resource-group").remove();
+            });
+        });
+
+        function addResource(name = "", url = "", type = "") {
+            const container = document.getElementById("resourcesContainer");
+
+            const div = document.createElement("div");
+            div.className = "resource-group row g-3 mb-2 align-items-center";
+
+            div.innerHTML = `
+                <div class="col-md-4">
+                    <input type="text" name="Resources[\${resourceCount}].Name" placeholder="Resource Name" class="form-control" value="\${name}" required />
+                </div>
+                <div class="col-md-4">
+                    <input type="url" name="Resources[\${resourceCount}].Url" placeholder="Google Drive Link" class="form-control" value="\${url}" required />
+                </div>
+                <div class="col-md-3">
+                    <select name="Resources[\${resourceCount}].ResourceType" class="form-select" required>
+                        <option value="TestBank">TestBank</option>
+                        <option value="Video">Video</option>
+                        <option value="StudyResource">StudyResource</option>
+                    </select>
+                </div>
+                <div class="col-md-1 d-flex align-items-end">
+                    <button type="button" class="btn btn-danger btn-sm remove-resource">❌</button>
+                </div>
+            `;
+            container.appendChild(div);
+            div.querySelector(".remove-resource").addEventListener("click", () => div.remove());
+            resourceCount++;
+        }
+
+        document.getElementById("addResourceBtn").addEventListener("click", () => addResource());
+
+    </script>
+}

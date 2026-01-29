@@ -1,0 +1,465 @@
+﻿@model iTeam.Models.ProfileViewModel
+
+@{
+    ViewData["Title"] = "Profile";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    /* Transparent cards with white border (for profile sections) */
+    .profile-card,
+    .gpa-main {
+        background: transparent !important;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 16px;
+        padding: 30px;
+        margin-bottom: 2rem;
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    }
+
+        /* Text inside cards: white for readability on dark bg */
+        .profile-card h2,
+        .profile-card h4,
+        .gpa-main h3,
+        .gpa-main h6,
+        .input-wrapper label,
+        .form-section h4 {
+            color: var(--wit) !important;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .profile-card p,
+        .gpa-main p {
+            color: rgba(255, 255, 255, 0.9) !important;
+        }
+
+    /* Inputs */
+    .input-wrapper input,
+    .input-wrapper textarea {
+        background: rgba(255, 255, 255, 0.08) !important;
+        border: 1px solid rgba(255, 255, 255, 0.2) !important;
+        color: var(--wit) !important;
+        caret-color: var(--bright-green);
+    }
+
+        .input-wrapper input::placeholder {
+            color: rgba(255, 255, 255, 0.5) !important;
+        }
+
+        .input-wrapper input:focus {
+            border-color: var(--bright-green) !important;
+            box-shadow: 0 0 0 0.25rem rgba(147, 112, 219, 0.3) !important;
+        }
+
+    .input-wrapper.is-invalid input {
+        border-color: var(--rd) !important;
+        background: rgba(221, 61, 61, 0.15) !important;
+    }
+
+    .input-wrapper label {
+        color: rgba(255, 255, 255, 0.7) !important;
+        background: transparent !important;
+    }
+
+    .input-wrapper input:focus + label,
+    .input-wrapper input:not(:placeholder-shown) + label {
+        color: var(--bright-green) !important;
+    }
+
+    /* Inline error/success messages */
+    .inline-message {
+        padding: 8px 12px;
+        border-radius: 8px;
+        margin-top: 0.5rem;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+        .inline-message.success {
+            background: rgba(147, 112, 219, 0.2);
+            border: 1px solid var(--bright-green);
+            color: var(--wit);
+        }
+
+        .inline-message.error {
+            background: rgba(221, 61, 61, 0.15);
+            border: 1px solid var(--rd);
+            color: var(--wit);
+        }
+
+    /* Buttons */
+    .btn-edit,
+    .btn-change-pass,
+    .btn-apply {
+        background-color: var(--bright-green);
+        color: var(--wit);
+        border: none;
+        padding: 0.6rem 1.5rem;
+        border-radius: 8px;
+        font-weight: bold;
+        transition: all 0.3s ease;
+    }
+
+        .btn-edit:hover,
+        .btn-change-pass:hover,
+        .btn-apply:hover {
+            background-color: var(--bright-green-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(75, 0, 130, 0.4);
+        }
+
+    /* Alerts (global) */
+    .alert {
+        background: rgba(0, 0, 0, 0.2) !important;
+        border: 1px solid rgba(255, 255, 255, 0.15) !important;
+        color: var(--wit) !important;
+        border-radius: 10px;
+        padding: 12px 16px;
+        margin-bottom: 1.5rem;
+        backdrop-filter: blur(4px);
+    }
+
+    .alert-success {
+        border-left: 4px solid var(--bright-green) !important;
+    }
+
+    .alert-danger {
+        border-left: 4px solid var(--rd) !important;
+    }
+
+    /* TABLE: Match IT Factory style exactly */
+    .table-responsive {
+        background: var(--light-grn); /* #f0e6ff */
+        border-radius: 12px;
+        padding: 16px;
+        margin-top: 16px;
+    }
+
+    .table {
+        color: var(--grn) !important; /* #3a2a5a */
+        margin-bottom: 0;
+    }
+
+        .table thead th {
+            background-color: var(--light-grn) !important;
+            color: var(--grn) !important;
+            font-weight: bold;
+            border-bottom: 2px solid var(--bright-green) !important;
+            padding: 12px 15px;
+        }
+
+        .table tbody td {
+            padding: 12px 15px;
+            background: white;
+            vertical-align: middle;
+        }
+
+        .table tbody tr:nth-child(even) {
+            background-color: #fbf9ff !important;
+        }
+
+        .table tbody tr:hover {
+            background-color: #f0e6ff !important;
+        }
+
+    /* Badge colors (dark text on light bg) */
+    .badge {
+        font-weight: 600;
+        color: var(--grn) !important;
+    }
+
+        .badge.bg-success {
+            background-color: #d4f5d4 !important;
+            color: #1a5e1a !important;
+        }
+
+        .badge.bg-warning {
+            background-color: #fff3cd !important;
+            color: #856404 !important;
+        }
+
+        .badge.bg-danger {
+            background-color: #f8d7da !important;
+            color: #721c24 !important;
+        }
+
+        .badge.bg-secondary {
+            background-color: #e2e3e5 !important;
+            color: #383d41 !important;
+        }
+
+    /* Delete button in table */
+    .btn-sm {
+        background-color: var(--rd) !important;
+        color: white !important;
+        border: none !important;
+        border-radius: 6px !important;
+        padding: 4px 10px !important;
+        font-size: 0.85rem !important;
+    }
+
+        .btn-sm:hover {
+            background-color: #c82333 !important;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+    /* Hidden */
+    .hidden {
+        display: none !important;
+    }
+
+    .form-section {
+        margin-top: 40px;
+        padding-top: 30px;
+        border-top: 1px solid rgba(255, 255, 255, 0.15);
+    }
+</style>
+
+<!-- Profile Info Card -->
+<div class="container py-4">
+    <div class="profile-card">
+        <h2 class="section-title text-center mb-4">About You</h2>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+        }
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+        }
+
+        <!-- Profile Info Form -->
+        <form asp-action="UpdateProfile" method="post" id="profileForm">
+            <div class="input-wrapper mb-2">
+                <label for="FullName">Full Name</label>
+                <input type="text" class="form-control" name="FullName" id="FullName" value="@Model.FullName" readonly placeholder=" " required />
+            </div>
+
+            <div class="input-wrapper mb-2">
+                <label>Username</label>
+                <input type="text" class="form-control" value="@Model.Username" readonly placeholder=" " required />
+            </div>
+
+            <div class="input-wrapper mb-2">
+                <label>Major</label>
+                <input type="text" class="form-control" name="Major" id="Major" value="@Model.Major" readonly placeholder=" " required />
+            </div>
+
+            <div class="input-wrapper mb-2">
+                <label>Skills</label>
+                <input type="text" class="form-control" name="Skills" id="Skills" value="@Model.Skills" readonly placeholder=" " required />
+            </div>
+
+            <div class="input-wrapper mb-4">
+                <label for="PhoneNumber">Phone Number</label>
+                <input type="text" class="form-control" name="PhoneNumber" id="PhoneNumber" value="@Model.PhoneNumber" readonly placeholder=" " required/>
+                <label class="text-muted">من خلال إدخال رقم هاتفك، فإنك توافق على أن يقوم موقعنا بتخزين رقمك ومشاركته أو تزويده لجهات تسويقية أو شركاء لأغراض التواصل أو العروض. ويمكنك سحب الموافقة في أي وقت عبر التواصل معنا.</label>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mt-4">
+                <button type="button" class="btn-edit" id="editBtn">Edit Profile</button>
+                <button type="submit" class="btn-apply hidden" id="applyProfileBtn">Apply Changes</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Password Change Section -->
+    <div class="profile-card">
+        <div class="form-section">
+            <h4 class="section-title text-center mb-4">Change Password</h4>
+            <!-- Password-specific error (e.g., "Incorrect old password.") -->
+            @if (TempData["PasswordError"] != null)
+            {
+                <div class="inline-message error mt-3 mb-3">
+                    @TempData["PasswordError"]
+                </div>
+            }
+            <button type="button" class="btn-change-pass w-100 mb-3" id="changePassBtn">Change Password</button>
+
+            <form asp-action="ChangePassword" method="post" class="hidden" id="changePasswordForm">
+                <div class="input-wrapper mb-2">
+                    <label>Old Password</label>
+                    <input type="password" name="OldPassword" class="form-control" placeholder=" " required />
+                </div>
+
+                <div class="input-wrapper mb-2">
+                    <label>New Password</label>
+                    <input type="password" name="NewPassword" id="newPassword" class="form-control" placeholder=" " required minlength="8" />
+                </div>
+
+                <div class="input-wrapper mb-2" id="confirmWrapper">
+                    <label>Confirm New Password</label>
+                    <input type="password" name="ConfirmPassword" id="confirmPassword" class="form-control" placeholder=" " required minlength="8" />
+                    <!-- Inline error/success will appear here -->
+                </div>
+
+                <!-- Success message from TempData (e.g., "Password changed successfully.") -->
+                @if (TempData["PasswordSuccess"] != null)
+                {
+                    <div class="inline-message success mt-3">
+                        @TempData["PasswordSuccess"]
+                    </div>
+                }
+
+
+
+                <button type="submit" class="btn-apply w-100 mt-3">Apply</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Your Requests -->
+<div class="container py-4">
+    <div class="gpa-main">
+        <h3 class="section-title">Your Requests</h3>
+        <h6 class="mb-4 text-dark">You can see and manage all your requests and delete them.</h6>
+
+        @if (Model.MyRequests != null && Model.MyRequests.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            <th>Status</th>
+                            <th>Title</th>
+                            <th>Details</th>
+                            <th>Admin Note</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var req in Model.MyRequests)
+                        {
+                            <tr>
+                                <td>@req.RequestType</td>
+                                <td>
+                                    @{
+                                        string badgeClass = req.Status switch
+                                        {
+                                            "Approved" => "badge bg-success",
+                                            "Pending" => "badge bg-warning text-dark",
+                                            "Rejected" => "badge bg-danger",
+                                            _ => "badge bg-secondary"
+                                        };
+                                    }
+                                    <span class="@badgeClass">@req.Status</span>
+                                </td>
+                                <td>@req.Title</td>
+                                <td class="text-muted">@req.Details</td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(req.AdminNotes) && req.AdminNotes != "string")
+                                    {
+                                        <span class="text-primary">@req.AdminNotes</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td>
+                                    <form asp-action="DeleteRequest" method="post" style="display:inline;">
+                                        <input type="hidden" name="id" value="@req.Id" />
+                                        <button type="submit" class="btn btn-sm" style="background-color: var(--rd); color: white; border: none; border-radius: 6px; padding: 4px 10px;">
+                                            Delete
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info">
+                No requests found.
+            </div>
+        }
+    </div>
+</div>
+
+<script>
+    // Keep your existing JS logic — only styling changed
+    const editBtn = document.getElementById('editBtn');
+    const applyBtn = document.getElementById('applyProfileBtn');
+
+    editBtn.addEventListener('click', () => {
+        document.getElementById('FullName').removeAttribute('readonly');
+        document.getElementById('Major').removeAttribute('readonly');
+        document.getElementById('Skills').removeAttribute('readonly');
+        document.getElementById('PhoneNumber').removeAttribute('readonly');
+
+        editBtn.classList.add('hidden');
+        applyBtn.classList.remove('hidden');
+    });
+
+    const changePassBtn = document.getElementById('changePassBtn');
+    const changePasswordForm = document.getElementById('changePasswordForm');
+    const newPassword = document.getElementById('newPassword');
+    const confirmPassword = document.getElementById('confirmPassword');
+    const confirmWrapper = document.getElementById('confirmWrapper');
+
+    changePassBtn.addEventListener('click', () => {
+        changePasswordForm.classList.toggle('hidden');
+    });
+
+    // Real-time password match validation
+    function validatePasswords() {
+        const newPass = newPassword.value;
+        const confirmPass = confirmPassword.value;
+
+        // Clear previous state
+        confirmWrapper.classList.remove('is-invalid');
+        const existingError = confirmWrapper.querySelector('.inline-message.error');
+        if (existingError) existingError.remove();
+
+        if (newPass && confirmPass && newPass !== confirmPass) {
+            confirmWrapper.classList.add('is-invalid');
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'inline-message error';
+            errorDiv.textContent = 'Passwords must match.';
+            confirmWrapper.appendChild(errorDiv);
+            return false;
+        }
+        return true;
+    }
+
+    newPassword.addEventListener('input', validatePasswords);
+    confirmPassword.addEventListener('input', validatePasswords);
+
+    // Form submit validation
+    document.getElementById('changePasswordForm')?.addEventListener('submit', function (e) {
+        const oldPass = this.querySelector('input[name="OldPassword"]').value.trim();
+        const newPass = newPassword.value.trim();
+        const confirmPass = confirmPassword.value.trim();
+
+        if (!oldPass || !newPass || !confirmPass) {
+            e.preventDefault();
+            return;
+        }
+
+        if (!validatePasswords()) {
+            e.preventDefault();
+        }
+    });
+
+    // Profile validation
+    document.getElementById('profileForm')?.addEventListener('submit', function (e) {
+        const fullName = document.getElementById('FullName').value.trim();
+        const major = document.getElementById('Major').value.trim();
+        const skills = document.getElementById('Skills').value.trim();
+        const phone = document.getElementById('PhoneNumber').value.trim();
+
+        if (!fullName || !major || !skills || !phone) {
+            e.preventDefault();
+        }
+    });
+</script>

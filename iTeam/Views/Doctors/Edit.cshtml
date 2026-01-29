@@ -1,0 +1,59 @@
+﻿@model iTeam.Models.Doctor
+@{
+    ViewData["Title"] = "Edit Doctor";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container shadow gpa-main p-5 mt-5 mb-5">
+    <h2 class="section-title mb-4">Edit Doctor</h2>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+    }
+
+    <form asp-action="Edit" method="post">
+        <input type="hidden" asp-for="Id" />
+
+        <!-- Name -->
+        <div class="form-group input-wrapper position-relative mb-4">
+            <label for="Name" class="form-floating-label">Full Name</label>
+
+            <input type="text" class="form-control" name="Name" id="Name" value="@Model.Name" required />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+
+        <!-- Email -->
+        <div class="form-group input-wrapper position-relative mb-4">
+            <label for="Email" class="form-floating-label">Email Address</label>
+
+            <input type="email" class="form-control" name="Email" id="Email" value="@Model.Email" required />
+            <span asp-validation-for="Email" class="text-danger"></span>
+        </div>
+
+        <!-- Department -->
+        <div class="form-group input-wrapper position-relative mb-4">
+            <label for="Department" class="form-floating-label">Department</label>
+
+            <select name="Department" id="Department" class="form-control" required>
+                <option value="">-- Select Department --</option>
+                <option value="CS" selected="@(Model.Department == "CS")">Computer Science (CS)</option>
+                <option value="CIS" selected="@(Model.Department == "CIS")">Computer & Information Systems (CIS)</option>
+                <option value="AI" selected="@(Model.Department == "AI")">Artificial Intelligence (AI)</option>
+                <option value="DS" selected="@(Model.Department == "DS")">Data Science (DS)</option>
+                <option value="CYS" selected="@(Model.Department == "CYS")">Cybersecurity (CYS)</option>
+                <option value="BIT" selected="@(Model.Department == "BIT")">Business Information Technology (BIT)</option>
+            </select>
+            <span asp-validation-for="Department" class="text-danger"></span>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="d-grid">
+            <button type="submit" class="btn main-button">Update Doctor</button>
+        </div>
+    </form>
+</div>

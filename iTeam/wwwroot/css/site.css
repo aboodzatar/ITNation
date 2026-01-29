@@ -1,0 +1,800 @@
+﻿:root {
+    --grn: #3a2a5a; /* Dark indigo-purple (was green) */
+    --light-grn: #f0e6ff; /* Light lavender (was light green) */
+    --bright-green: #9370DB; /* Medium purple — your primary action color */
+    --bright-green-hover: #4B0082; /* Deep indigo — hover/dark state */
+    --rd: #dd3d3d; /* Keep red as-is (for errors, etc.) */
+    --blk: #000000; /* Black */
+    --wit: #FFFFFF; /* White */
+}
+/* Ensure html also receives the background (fixes iOS Safari painting only html white) */
+html, body {
+
+    margin: 0;
+    -webkit-text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+    background-repeat: no-repeat;
+    background-attachment: fixed; /* helps keep consistent on iOS */
+    color: #fff;
+    box-sizing: border-box;
+}
+
+/* Make sure safe-area inset is filled on iPhone (notch) */
+body {
+    padding-top: env(safe-area-inset-top);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+    padding-bottom: env(safe-area-inset-bottom);
+}
+
+
+* {
+    scrollbar-width: thin;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+/* Games Dropdown Styling - Match Website Theme */
+.dropdown-menu {
+    background-color: var(--light-grn); /* Light lavender background */
+    border: 1px solid rgba(58, 42, 90, 0.15);
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(58, 42, 90, 0.12);
+    padding: 8px 0;
+}
+
+/* Make navbar toggler icon WHITE on all devices */
+.navbar-toggler-icon {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255, 255, 255, 0.95%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") !important;
+}
+
+.dropdown-menu .dropdown-item {
+    color: var(--grn); /* Dark indigo-purple text */
+    font-weight: 600;
+    padding: 10px 20px;
+    transition: all 0.2s ease;
+    border-radius: 8px;
+    margin: 0 8px 4px;
+}
+
+        .dropdown-menu .dropdown-item:hover {
+            background-color: rgba(147, 112, 219, 0.12); /* Soft purple hover */
+            color: var(--bright-green-hover); /* Deep indigo on hover */
+            transform: translateX(4px);
+        }
+
+        .dropdown-menu .dropdown-item:focus,
+        .dropdown-menu .dropdown-item:active {
+            background-color: rgba(75, 0, 130, 0.08);
+            color: var(--bright-green-hover);
+            outline: none;
+        }
+
+/* Dropdown toggle (the "Games" link) */
+.navbar-nav .dropdown-toggle {
+    color: var(--grn) !important;
+    font-weight: 600;
+    position: relative;
+}
+
+    .navbar-nav .dropdown-toggle::after {
+        border-top-color: var(--grn);
+        margin-right: 4px;
+    }
+
+    .navbar-nav .dropdown-toggle:hover {
+        color: var(--bright-green) !important;
+    }
+
+/* Active dropdown toggle */
+.navbar-nav .show > .dropdown-toggle {
+    color: var(--bright-green) !important;
+}
+
+/* Navbar with transparency (optional frosted glass) */
+.navbar-starry {
+    background: rgba(10, 10, 26, 0.7); /* Slightly transparent */
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    z-index: 1000; /* Above stars */
+}
+
+    .navbar-starry .navbar-brand,
+    .navbar-starry .nav-link {
+        color: rgba(255, 255, 255, 0.95) !important;
+    }
+
+        .navbar-starry .nav-link:hover {
+            color: white !important;
+        }
+
+
+/* Ensure text/icons are readable */
+.navbar .nav-link,
+.navbar .navbar-brand {
+    color: rgba(255, 255, 255, 0.9) !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    transition: color 0.2s ease;
+}
+
+    .navbar .nav-link:hover,
+    .navbar .nav-link.active {
+        color: white !important;
+        text-shadow: 0 0 8px rgba(255, 255, 255, 0.7);
+    }
+/* Main content: ensure text is readable */
+.main-content {
+    /* No background needed — stars show through */
+    color: white;
+}
+
+/* Footer: you may want to adjust since it's light green */
+
+
+.hidden {
+    display: none !important;
+}
+
+.section-title {
+    font-size: 2rem;
+    font-weight: bold;
+    margin-bottom: 1.5rem;
+    display: inline-block;
+    line-height: 1.2;
+    /* Animated gradient background */
+    background: linear-gradient( to bottom, #FFFFFF, #9370DB, #4B0082, #9370DB, #FFFFFF );
+    /* Make the gradient taller than the text to enable smooth looping */
+    background-size: 100% 300%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    /* Animation */
+    animation: gradientScroll 6s ease-in-out infinite;
+}
+
+@keyframes gradientScroll {
+    0% {
+        background-position: 0 0%;
+    }
+
+    50% {
+        background-position: 0 -100%;
+    }
+
+    100% {
+        background-position: 0 -200%;
+    }
+}
+    .main-button {
+        background-color: var(--bright-green) !important;
+        color: var(--wit);
+    }
+
+    .main-button-outline {
+        color: var(--wit);
+        background-color: transparent !important;
+        border-color: var(--bright-green);
+    }
+
+    .main-button-outline:hover {
+        background-color: var(--bright-green) !important;
+        color: var(--wit);
+    }
+
+    .main-button:hover {
+        background-color: var(--bright-green-hover) !important;
+        color: var(--wit);
+    }
+
+    .simple-button {
+        background-color: var(--wit) !important;
+        border-color: var(--bright-green) !important;
+    }
+
+    .simple-button:hover {
+        background-color: var(--bright-green) !important;
+        border-color: var(--bright-green-hover) !important;
+    }
+    /* ===== GLOBAL STARRY BACKGROUND ===== */
+    body {
+        background: linear-gradient(135deg, #000000 0%, #0a0a1a 50%, #1a0033 100%);
+        color: white;
+        min-height: 100vh;
+        margin: 0;
+        position: relative;
+        overflow-x: hidden; /* Prevent horizontal scroll from stars */
+    }
+
+    .hero {
+        position: relative;
+        width: 100%;
+        min-height: 100vh;
+        /* background: ... ← REMOVE THIS */
+        color: white;
+        text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+        padding: 5rem 1rem;
+        /* No need for overflow: hidden here anymore */
+    }
+    /* Star field covers entire page */
+    .star-field {
+        position: fixed; /* ✅ Use 'fixed' so it stays during scroll */
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: -2; /* Behind everything */
+    }
+    /* Stars */
+    .star-field .star {
+        position: absolute;
+        border-radius: 50%;
+        animation: twinkle 3s infinite ease-in-out;
+        opacity: 0.8;
+    }
+
+    .star-wrapper {
+        position: absolute;
+    }
+
+    .star-wrapper.drift {
+        animation: drift 25s infinite linear alternate;
+    }
+
+    @keyframes twinkle {
+        0%, 100% {
+        opacity: 0.4;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1.2);
+    }
+}
+
+@keyframes drift {
+    0% {
+        transform: translate(0, 0);
+    }
+
+    100% {
+        transform: translate(20px, 20px);
+    }
+}
+
+
+/* IT Services Section Styles */
+.it-services {
+    padding-top: 4rem; /* Adjust as needed */
+    padding-bottom: 4rem; /* Adjust as needed */
+}
+
+    .it-services h2 {
+        font-size: 2.5rem;
+        color: var(--wit); /* Dark heading text */
+        font-weight: bold;
+        margin-bottom: 2rem;
+    }
+
+    .it-services .icon-circle {
+        width: 80px; /* Adjust size as needed */
+        height: 80px; /* Adjust size as needed */
+        border: 2px solid var(--bright-green-hover); /* Green border color */
+        border-radius: 50%;
+        color: var(--wit); /* Green icon color */
+        font-size: 2rem; /* Adjust icon size */
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .it-services .icon-circle:hover {
+        color: var(--bright-green);
+    }
+
+    .it-services p {
+        font-size: 1rem;
+        color: var(--wit); /* Muted text color */
+        margin-top: 0.5rem;
+    }
+
+/* Responsive adjustments for smaller screens */
+@media (max-width: 767.98px) {
+    .it-services .col-md-3 {
+        width: 50%; /* Two columns on smaller screens */
+    }
+}
+
+@media (max-width: 575.98px) {
+    .it-services .col-md-3 {
+        width: 100%; /* One column on even smaller screens */
+    }
+}
+/* Profile Dropdown - Cosmic Design */
+.profile-dropdown {
+    position: relative;
+}
+
+.profile-toggle {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+    .profile-toggle:hover {
+        transform: scale(1.05);
+    }
+
+.profile-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0; /* Align to right (more natural for navbar) */
+    z-index: 1050;
+    display: none;
+    min-width: 220px;
+    background: transparent;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    animation: fadeInDown 0.3s ease forwards;
+    opacity: 0;
+    transform: translateY(-10px);
+}
+
+    .profile-menu.show {
+        display: block;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+@keyframes fadeInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Menu content styling */
+.profile-menu h6 {
+    color: var(--wit);
+    font-weight: 600;
+    margin-bottom: 4px;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+}
+
+.profile-menu p {
+    color: rgba(255, 255, 255, 0.8) !important;
+    font-size: 0.9rem;
+    margin-bottom: 12px;
+}
+
+/* Buttons */
+.profile-menu .main-button {
+    background: var(--bright-green);
+    border: none;
+    padding: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    border-radius: 10px;
+    transition: all 0.2s ease;
+}
+
+    .profile-menu .main-button:hover {
+        background: var(--bright-green-hover);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(75, 0, 130, 0.3);
+    }
+
+.profile-menu .btn-danger {
+    background: var(--rd);
+    border: none;
+    padding: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    border-radius: 10px;
+    transition: all 0.2s ease;
+}
+
+    .profile-menu .btn-danger:hover {
+        background: #c82333;
+        transform: none;
+        box-shadow: 0 4px 10px rgba(221, 61, 61, 0.3);
+    }/* Basic styling for the footer */
+/* ===== IT NATION FOOTER ===== */
+.footer-it-nation {
+    background: linear-gradient(135deg, var(--bright-green), var(--bright-green-hover));
+    color: var(--wit);
+    position: relative;
+    overflow: hidden;
+}
+
+    /* Optional: subtle starry overlay (comment out if not needed) */
+    .footer-it-nation::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: radial-gradient(circle, rgba(255,255,255,0.6) 1px, transparent 1px);
+        background-size: 40px 40px;
+        opacity: 0.07;
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    .footer-it-nation > .container {
+        position: relative;
+        z-index: 1;
+    }
+
+.footer-logo {
+    height: 180px;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+    transition: transform 0.3s ease;
+}
+
+    .footer-logo:hover {
+        transform: scale(1.03);
+    }
+
+.footer-heading {
+    color: var(--wit);
+    margin-bottom: 1.25rem;
+    font-size: 1.25rem;
+    position: relative;
+    padding-bottom: 0.5rem;
+}
+
+    .footer-heading::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 40px;
+        height: 2px;
+        background: rgba(255,255,255,0.5);
+        border-radius: 1px;
+    }
+
+.footer-link {
+    color: rgba(255, 255, 255, 0.85) !important;
+    text-decoration: none !important;
+    font-size: 1rem;
+    transition: all 0.25s ease;
+    display: block;
+    margin-bottom: 0.6rem;
+    padding: 0.2rem 0;
+}
+
+    .footer-link:hover {
+        color: white !important;
+        transform: translateX(4px);
+        opacity: 1;
+    }
+
+.social-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.15);
+    color: white !important;
+    font-size: 1.2rem;
+    transition: all 0.3s ease;
+    text-decoration: none !important;
+}
+
+    .social-icon:hover {
+        background: white;
+        color: var(--bright-green-hover) !important;
+        transform: translateY(-3px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+.copyright a:hover {
+    text-decoration: underline !important;
+}
+
+/* Responsive: center content on mobile */
+@media (max-width: 768px) {
+    .footer-it-nation .text-md-start {
+        text-align: center !important;
+    }
+
+    .social-icons {
+        justify-content: center !important;
+    }
+}
+
+/* START GPA MAIN */
+.gpa-main {
+    background-color: transparent;
+}
+
+.input-underline {
+    border: none;
+    border-bottom: 2px solid var(--bright-green); /* Customize color */
+    border-radius: 0;
+    background-color: transparent;
+    outline: none;
+    box-shadow: none;
+}
+
+    .input-underline:focus {
+        border-bottom-color: #00c471; /* Hover/focus color */
+        box-shadow: none;
+    }
+
+
+.card {
+    border: 1px solid #4CAF50;
+    border-radius: 8px;
+    padding: 20px;
+    font-family: 'Arial', sans-serif;
+}
+
+.material-title {
+    font-weight: bold;
+    text-align: right;
+    margin-bottom: 10px;
+}
+
+.form-check-label {
+    font-size: 14px;
+    color: #333;
+}
+
+.form-check-input {
+    accent-color: var(--grn) !important; /* Radio button color */
+}
+
+.form-select {
+    background-color: var(--grn) !important;
+    border: 1px solid #4CAF50;
+    border-radius: 4px;
+    padding: 6px 12px;
+    font-size: 14px;
+    color: #333;
+}
+
+    .form-select:focus {
+        border-color: #4CAF50;
+        box-shadow: 0 0 0 0.25rem rgba(76, 175, 80, 0.25);
+    }
+
+.additional-section {
+    display: none; /* Initially hidden */
+    margin-top: 10px;
+}
+
+    .additional-section h6 {
+        font-size: 14px;
+        margin-bottom: 5px;
+    }
+
+
+
+
+
+.table-responsive {
+    overflow-x: auto;
+}
+
+    .table-responsive thead {
+        background-color: var(--grn);
+    }
+
+    .table-responsive tr:nth-child(even) {
+        background-color: var(--light-grn); 
+    }
+
+    .table-responsive tbody > tr:hover {
+        background: var(--blk);
+    }
+
+    .table-responsive button {
+        background-color: transparent;
+        font-size: 1rem;
+        border-color: transparent;
+        color:var(--grn);
+    }
+
+.course-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border-radius: 1rem;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    height: 100%;
+    text-decoration: none;
+    color: inherit;
+}
+
+    .course-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+    }
+
+.course-img-top {
+    height: 150px;
+    background-size: cover;
+    background-position: center;
+}
+
+.course-header {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 2;
+    background-color: rgba(255, 255, 255, 0.9);
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-weight: bold;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+}
+
+    .course-header i {
+        margin-right: 5px;
+        color: #4CAF50;
+    }
+
+.course-body {
+    padding: 15px;
+    flex-grow: 1;
+}
+
+.course-title {
+    font-size: 1.2rem;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.course-desc {
+    font-size: 0.9rem;
+    color: #555;
+}
+
+.course-footer {
+    padding: 10px 15px 15px;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.btn-more {
+    background-color: var(--grn);
+    color: white;
+    border: none;
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-size: 0.85rem;
+    transition: background-color 0.3s ease;
+}
+
+    .btn-more:hover {
+        background-color: #45a049;
+    }
+
+
+
+
+.cardGPA {
+    background-color: var(--light-grn); /* Light green background */
+    border-radius: 10px;
+    border-color:var(--blk);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    padding: 1rem;
+    position: relative;
+    margin-bottom: 1.5rem;
+    color:var(--blk)
+}
+
+.card-close-btn {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    font-size: 2rem;
+    color: red;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.2s ease, color 0.2s ease;
+}
+
+    .card-close-btn:hover {
+        color: darkred;
+        transform: scale(1.2);
+    }
+
+.card-title {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: var(--grn);
+}
+
+.form-select {
+    background-color: var(--bright-green) !important;
+    border: none;
+    border-radius: 5px;
+}
+
+.addCardsHere {
+    margin: auto;
+}
+
+.hidden {
+    display: none !important;
+}
+
+#gpaResult {
+    text-align: center;
+    font-size: 1.2rem;
+    margin-top: 20px;
+    font-weight: bold;
+    color: var(--light-grn);
+}
+
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgb(213, 247, 213,0.1); /* Light blue overlay */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+}
+
+.modal-content {
+    background-color: var(--light-grn);
+    border-left: 5px solid var(--grn);
+    color: var(--grn);
+    font-weight: bold;
+    position: relative;
+    padding: 2rem !important;
+}
+
+.d-none {
+    display: none !important;
+}
+
+.nav-link {
+    color: var(--grn) !important;
+}
+
+.active {
+    background-color: var(--light-grn) !important;
+}
+
+.input-group-text {
+    background-color: var(--bright-green-hover);
+    border: none;
+    color: var(--wit);
+}
+
+#searchInput {
+    border-left: none;
+}

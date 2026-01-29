@@ -1,0 +1,352 @@
+﻿@model IEnumerable<iTeam.Models.Courses.CourseModel>
+
+
+<div class="container shadow gpa-main p-5 mt-5 mb-5 py-5">
+    <h2 class=" mb-2 section-title">Courses</h2>
+    <ul class="mb-4">
+        <li>You can find the study materials for all departments of the Faculty of Information Technology at the Jordan University.</li>
+        <li>You can study from the notes and explanations provided by the iTeam members.</li>
+        <li>There are also Test Bank materials available.</li>
+    </ul>
+
+    <!-- Last point with button in same row -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-5 position-relative">
+        <li class="mb-0">You can help students by uploading Test Bank or Study Material.</li>
+        <button class="btn main-button" data-bs-toggle="collapse" data-bs-target="#addItemForm">
+            <i class="bi bi-plus-lg"></i> Help Students
+        </button>
+
+        <!-- Thank You Message (Appears after submission) -->
+        <div id="thankYouMessage" class="w-100 mt-3 text-success fw-bold d-none">
+            Thank you! Your material has been submitted.
+        </div>
+    </div>
+
+    <!-- Add Item Form -->
+    <div id="addItemForm" class="collapse mb-5 p-4 border rounded shadow bg-white">
+        <form id="materialForm" class="needs-validation" novalidate>
+            <h4 class="section-title mb-4">Add Test Bank or Study Material</h4>
+
+            <!-- Instructions -->
+            <p class="text-muted mb-4">
+                <strong>Instructions:</strong><br />
+                - Upload your file(s) to Google Drive<br />
+                - Right-click > Get shareable link > Set access to 'Anyone with the link' > Copy link<br />
+                - Paste the link below. If you have multiple files, place them in a folder and share the folder link.
+            </p>
+
+            <!-- Subject Name -->
+            <div class="mb-3">
+                <label for="subjectName" class="form-label">Subject Name</label>
+                <input type="text" class="form-control" id="subjectName" placeholder="e.g., Web Development" required>
+                <div class="invalid-feedback">Please enter a subject name.</div>
+            </div>
+
+            <!-- Description -->
+            <div class="mb-3">
+                <label for="description" class="form-label">Description</label>
+                <textarea class="form-control" id="description" rows="3" placeholder="Brief description of the material..." required></textarea>
+                <div class="invalid-feedback">Please provide a short description.</div>
+            </div>
+
+            <!-- Google Drive Link -->
+            <div class="mb-3">
+                <label for="driveLink" class="form-label">Google Drive Link</label>
+                <input type="url" class="form-control" id="driveLink" placeholder="https://drive.google.com/... " required>
+                <div class="invalid-feedback">Please enter a valid Google Drive link.</div>
+            </div>
+
+            <!-- WhatsApp Number (Optional) -->
+            <div class="mb-3">
+                <label for="whatsappNumber" class="form-label">WhatsApp Number (optional)</label>
+                <small class="form-text d-block text-muted mb-2">
+                    If you want your name shown on the material, provide your WhatsApp number.
+                </small>
+                <input type="text" class="form-control" id="whatsappNumber" placeholder="+962790000000 (optional)">
+            </div>
+
+            <!-- Submit Button -->
+            <button class="btn main-button" type="submit">Send</button>
+        </form>
+    </div>
+
+
+    <!-- Search & Filter Controls -->
+    <div class="d-flex flex-wrap justify-content-start align-items-center mb-4 gap-3">
+        <!-- Search Input -->
+        <div class="input-group w-auto flex-grow-1" style="max-width: 400px;">
+            <span class="input-group-text"><i class="bi bi-search"></i></span>
+            <input type="text" id="searchInput" class="form-control" placeholder="Search doctor by name or email...">
+        </div>
+
+        <!-- Department Filter -->
+        <form id="filterForm" class="d-flex align-items-center">
+            <label class="me-2" for="majors">Choose a department:</label>
+            <select id="majors" name="major" class="form-select w-auto">
+                <option value="All" selected>All</option>
+                <option value="CS">CS</option>
+                <option value="CIS">CIS</option>
+                <option value="AI">AI</option>
+                <option value="DS">DS</option>
+                <option value="CYS">CYS</option>
+                <option value="BIT">BIT</option>
+            </select>
+        </form>
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" id="coursesRow">
+        @if (Model != null && Model.Any())
+        {
+            foreach (var course in Model)
+            {
+                <div class="col"
+                     data-title="@course.Name"
+                     data-desc="@course.Description"
+                     data-dept="@course.Department">
+                    <div class="course-card d-flex flex-column position-relative">
+                        <!-- Course Card Link -->
+                        <a href="#" class="stretched-link text-decoration-none" onclick="fetchCourseDetails(@course.CourseId)">
+                            <div class="course-img-top" style="background-image: url('https://picsum.photos/seed/course3/400/150  ');"></div>
+                            <div class="course-header">
+                                <i class="bi bi-book-fill"></i> @course.Department
+                            </div>
+                            <div class="course-body">
+                                <div class="course-title">@course.Name</div>
+                                <div class="course-desc">@course.Description</div>
+                            </div>
+                            <div class="course-footer">
+                                <button type="button" class="btn-more">More</button>
+                            </div>
+                        </a>
+
+                        <!-- Favorite Heart Button -->
+                        <form asp-action="ToggleFavorite" asp-controller="Courses" method="post" style="display: inline;">
+                            <input type="hidden" name="courseId" value="@course.CourseId" />
+                            <button type="submit"
+                                    class="btn-favorite position-absolute bottom-0 start-0 m-2 @(course.IsFavorite ? "active" : "")"
+                                    aria-label="Add to favorites"
+                                    onclick="toggleFavorite()">
+                                <i class="bi @(course.IsFavorite ? "bi-heart-fill text-danger" : "bi-heart") fs-4" style="vertical-align: middle;"></i>
+                            </button>
+                        </form>
+
+
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <p class="text-center text-muted mb-5">No courses found.</p>
+            <a class="align-items-center" asp-controller="Courses" asp-action="Index">
+                <button style="width:auto; height:40px" class="btn main-button">
+                    <i class="bi bi-plus-lg"></i> Add to my courses
+                </button>
+            </a>
+
+        }
+    </div>
+
+  
+
+</div>
+
+<style>
+    /* Keep your current card styling */
+    .course-card a {
+        color: var(--grn);
+    }
+    .course-card {
+
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        text-decoration: none;
+        color: var(--grn);
+        border-radius: 1rem;
+        overflow: hidden;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+        .course-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+
+    .course-img-top {
+        height: 150px;
+        background-size: cover;
+        background-position: center;
+    }
+
+    .course-header {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        z-index: 2;
+        background-color: rgba(255, 255, 255, 0.9);
+        padding: 5px 10px;
+        border-radius: 5px;
+        font-weight: bold;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+    }
+
+        .course-header i {
+            margin-right: 5px;
+            color: #4CAF50;
+        }
+
+    .course-footer {
+        padding: 10px 15px 15px;
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    .btn-more {
+        background-color: #4CAF50;
+        color: white;
+        border: none;
+        border-radius: 20px;
+        padding: 6px 16px;
+        font-size: 0.85rem;
+        transition: background-color 0.3s ease;
+    }
+
+        .btn-more:hover {
+            background-color: #45a049;
+        }
+
+    /* Input Group Text (Search Bar Icon) */
+    .input-group-text {
+        background-color: var(--bright-green);
+        color: white;
+        border: none;
+    }
+
+
+    /* Base button: no background, no border */
+    .btn-favorite {
+        background-color: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        outline: none !important;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 2;
+        padding: 0;
+        cursor: pointer;
+    }
+
+        /* Remove all background on hover, focus, and active */
+        .btn-favorite:hover,
+        .btn-favorite:focus,
+        .btn-favorite:active,
+        .btn-favorite:focus-visible {
+            background-color: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            outline: none !important;
+        }
+
+        /* Heart icon style */
+        .btn-favorite .bi-heart,
+        .btn-favorite .bi-heart-fill {
+            color: #999; /* Default heart color (gray) */
+            transition: color 0.3s ease;
+            font-size: 1.5rem;
+        }
+
+        /* Hover or active state: make heart red */
+        .btn-favorite:hover .bi-heart,
+        .btn-favorite.active .bi-heart,
+        .btn-favorite.active .bi-heart-fill {
+            color: red !important;
+        }
+
+    .d-none {
+        display: none !important;
+    }
+
+</style>
+
+<script>
+
+     function toggleFavorite() {
+ 
+                const heartBtn = event.target.closest('.btn-favorite');
+                heartBtn.classList.toggle('active');
+
+    }
+
+    // Get all course cards
+    const cards = document.querySelectorAll('#coursesRow .col');
+
+    // Get input fields
+    const searchInput = document.getElementById('searchInput');
+    const deptFilter = document.getElementById('majors');
+
+    function filterCards() {
+        const searchValue = searchInput.value.toLowerCase().trim();
+        const selectedDept = deptFilter.value;
+
+        cards.forEach(card => {
+            const title = card.getAttribute('data-title').toLowerCase();
+            const desc = card.getAttribute('data-desc').toLowerCase();
+            const dept = card.getAttribute('data-dept');
+
+            const matchesSearch = title.includes(searchValue) || desc.includes(searchValue);
+            const matchesDept = selectedDept === 'All' || dept === selectedDept;
+
+            card.style.display = (matchesSearch && matchesDept) ? '' : 'none';
+        });
+    }
+
+    document.addEventListener('click', function (e) {
+            const heartBtn = e.target.closest('.btn-favorite');
+            if (heartBtn) {
+                e.stopPropagation(); // Stop event from bubbling up to the card
+                heartBtn.classList.toggle('active');
+            }
+        });
+
+    // Attach event listeners
+    searchInput.addEventListener('input', filterCards);
+    deptFilter.addEventListener('change', filterCards);
+
+
+    document.getElementById("materialForm").addEventListener("submit", function(e) {
+        e.preventDefault();
+
+        // Optional: Validate form
+        const form = e.target;
+        if (!form.checkValidity()) {
+            form.classList.add('was-validated');
+            return;
+        }
+
+        // Hide form
+        const collapseElement = document.getElementById('addItemForm');
+        const bsCollapse = new bootstrap.Collapse(collapseElement);
+        bsCollapse.hide();
+
+        // Show thank you message
+        const thankYou = document.getElementById("thankYouMessage");
+        thankYou.classList.remove("d-none");
+
+        // Clear form (optional)
+        form.reset();
+        form.classList.remove('was-validated');
+    });
+
+        function fetchCourseDetails(courseId) {
+            // Redirect to Courses/Info with courseId as query parameter
+            window.location.href = `/Courses/Info?courseId=${courseId}`;
+        }
+
+</script>

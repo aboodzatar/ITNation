@@ -1,0 +1,965 @@
+﻿@{
+    ViewData["Title"] = "Study Plans";
+}
+
+<style>
+    .card {
+        transition: transform 0.3s ease;
+        background-color: var(--light-grn) !important;
+    }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+    .bi-whatsapp {
+        font-size: 1.2rem;
+    }
+
+    .card-title {
+        color: var(--grn);
+        font-weight: bold;
+    }
+
+    /* General container tweaks */
+    .study-section {
+        background: var(--wit);
+        border-radius: 8px;
+        padding: 16px;
+        box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+        margin-top: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    /* Major top buttons */
+    .major-buttons {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+        margin-bottom: 1rem;
+    }
+
+        .major-buttons .btn {
+            border-radius: 999px;
+            padding: 6px 14px;
+            font-size: 0.875rem;
+            color: var(--grn);
+            background: transparent;
+            border: 1.5px solid transparent;
+            transition: all .15s ease;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+            .major-buttons .btn.main-button {
+                background: linear-gradient(135deg, var(--bright-green) 0%, var(--bright-green-hover) 100%);
+                color: var(--wit);
+                border-color: rgba(0,0,0,0.06);
+                box-shadow: 0 4px 12px rgba(147,112,219,0.12);
+            }
+
+            .major-buttons .btn.main-button-outline {
+                background: transparent;
+                border: 1px solid rgba(58,42,90,0.08);
+            }
+
+    /* Subtabs */
+    .subtabs {
+        display: flex;
+        gap: 8px;
+        margin: 16px 0;
+        flex-wrap: wrap;
+    }
+
+    .subtab-btn {
+        flex: 1 1 140px; /* minimum width ~140px, grows if space */
+        padding: 10px 12px;
+        border-radius: 8px;
+        background: var(--light-grn);
+        color: var(--grn);
+        font-weight: 600;
+        font-size: 0.875rem;
+        border: 1px solid rgba(58,42,90,0.06);
+        cursor: pointer;
+        transition: transform .15s ease, box-shadow .15s ease;
+        text-align: center;
+        min-width: 0; /* allows shrinking */
+        white-space: normal;
+        line-height: 1.3;
+    }
+
+        .subtab-btn.active {
+            background: linear-gradient(90deg, rgba(147,112,219,0.12), rgba(75,0,130,0.06));
+            color: var(--bright-green-hover);
+            box-shadow: 0 6px 16px rgba(75,0,130,0.06);
+            transform: translateY(-2px);
+        }
+
+    /* TABLE STYLING */
+    .table-responsive {
+        font-weight: 500;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .subjects-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 12px;
+        min-width: 500px; /* ensures table doesn't collapse too much */
+    }
+
+        .subjects-table thead th {
+            background-color: var(--light-grn);
+            color: var(--grn);
+            font-weight: bold;
+            border-bottom: 2px solid var(--bright-green);
+            padding: 10px 8px;
+            font-size: 0.875rem;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .subjects-table tbody tr {
+            border-bottom: 1px solid rgba(58,42,90,0.08);
+            transition: background-color 0.15s ease;
+        }
+
+            .subjects-table tbody tr:hover {
+                background-color: #9370DB66;
+            }
+
+        .subjects-table td {
+            padding: 12px 8px;
+            vertical-align: middle;
+            color: var(--grn);
+            font-weight: 500;
+            font-size: 0.9rem;
+            word-break: break-word;
+        }
+
+            .subjects-table td:first-child {
+                min-width: 180px;
+                word-wrap: break-word;
+            }
+
+    .prereq-btn {
+        padding: 6px 10px;
+        border-radius: 6px;
+        border: none;
+        background: var(--bright-green);
+        color: var(--wit);
+        font-weight: 700;
+        font-size: 0.8rem;
+        cursor: pointer;
+        transition: background-color 0.2s ease;
+        white-space: nowrap;
+    }
+
+        .prereq-btn:hover {
+            background: var(--bright-green-hover);
+            color: var(--wit);
+        }
+
+        .prereq-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+    .prereq-count {
+        display: inline-block;
+        min-width: 28px;
+        text-align: center;
+        padding: 4px 6px;
+        border-radius: 999px;
+        background: rgba(58,42,90,0.06);
+        color: var(--grn);
+        font-weight: 700;
+        font-size: 0.8rem;
+    }
+
+    /* Modal */
+    .modal .modal-content {
+        border-radius: 12px;
+        border: none;
+        overflow: hidden;
+    }
+
+    .modal .modal-header {
+        background: linear-gradient(90deg, var(--bright-green), var(--bright-green-hover));
+        color: var(--wit);
+        border: none;
+    }
+
+    .modal .modal-body {
+        color: var(--grn);
+        padding: 1rem;
+    }
+
+    .no-prereq {
+        padding: 16px;
+        background: var(--light-grn);
+        border-radius: 8px;
+        text-align: center;
+        font-weight: 600;
+        color: var(--grn);
+        font-size: 0.95rem;
+    }
+
+    .empty-placeholder {
+        padding: 24px;
+        border-radius: 10px;
+        background: rgba(58,42,90,0.03);
+        color: var(--grn);
+        text-align: center;
+        font-weight: 700;
+        font-size: 1rem;
+    }
+
+    /* Contact Section - Mobile Friendly */
+    .contact-section .card {
+        margin-bottom: 16px;
+    }
+
+    .contact-section .card-body {
+        padding: 16px;
+    }
+
+    .contact-section .card-title {
+        font-size: 1.1rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .contact-section a {
+        font-size: 0.95rem;
+    }
+
+    /* Responsive adjustments */
+    @@media (max-width: 576px) {
+        .study-section
+
+    {
+        padding: 14px;
+    }
+
+    .section-title {
+        font-size: 1.5rem;
+    }
+
+    .major-buttons .btn {
+        padding: 5px 12px;
+        font-size: 0.8rem;
+    }
+
+    .subtab-btn {
+        padding: 8px 10px;
+        font-size: 0.8rem;
+    }
+
+    .subjects-table thead th,
+    .subjects-table td {
+        padding: 10px 6px;
+        font-size: 0.85rem;
+    }
+
+    .prereq-btn {
+        padding: 5px 8px;
+        font-size: 0.75rem;
+    }
+
+    .prereq-count {
+        min-width: 24px;
+        padding: 3px 5px;
+        font-size: 0.75rem;
+    }
+
+    }
+</style>
+
+<div class="container gpa-main study-section">
+    <h2 class="section-title mb-2">Study Plans</h2>
+    <p class="text-muted mb-3">Explore study plan sections and click the "View Prereqs" button on any subject to view its prerequisites.</p>
+
+    <!-- Major Buttons -->
+    <div class="major-buttons" id="majorButtons">
+        <button class="btn main-button" data-major="CS">CS</button>
+        <button class="btn main-button-outline" data-major="CYS">CYS</button>
+        <button class="btn main-button-outline" data-major="CIS">CIS</button>
+        <button class="btn main-button-outline" data-major="BIT">BIT</button>
+        <button class="btn main-button-outline" data-major="AI">AI</button>
+        <button class="btn main-button-outline" data-major="DS">DS</button>
+    </div>
+
+    <!-- Subtabs -->
+    <div id="subtabContainer" class="subtabs">
+        <div class="subtab-btn active" data-section="faculty">Faculty Mandatory</div>
+        <div class="subtab-btn" data-section="majorMandatory">Major Mandatory</div>
+        <div class="subtab-btn" data-section="majorElective">Major Electives</div>
+    </div>
+
+    <!-- Content Area -->
+    <div id="contentArea">
+        <div class="empty-placeholder">Loading...</div>
+    </div>
+
+    <!-- Prereqs Modal -->
+    <div class="modal fade" id="prereqModal" tabindex="-1" aria-labelledby="prereqModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="prereqModalLabel">Prerequisites</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="prereqModalBody">
+                    <!-- Filled dynamically -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<section class="contact-section py-5">
+    <div class="container">
+        <h3 class="section-title  mb-4">Contact the IT Nation Members</h3>
+        <p class=" text-light mb-5">
+            You can also contact the IT Nation members for inquiries about your study table.
+        </p>
+
+        <div class="row g-4 justify-content-center">
+
+            <!-- Major Card Template -->
+            <!-- CS -->
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0 rounded-3 h-100" style="background-color: #e9ffe8;">
+                    <div class="card-body p-4">
+                        <h5 class="card-title fw-bold mb-3">CS - Computer Science</h5>
+                        <ul class="list-unstyled">
+                            <li class="mb-2 d-flex align-items-center">
+                                <i class="bi bi-whatsapp text-success me-2"></i>
+                                <a href="https://wa.me/962790729737  " target="_blank" class="text-decoration-none text-dark fw-medium">Abood Zatar</a>
+                            </li>
+
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CIS -->
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0 rounded-3 h-100" style="background-color: #e9ffe8;">
+                    <div class="card-body p-4">
+                        <h5 class="card-title fw-bold mb-3">CIS - Computer Info Systems</h5>
+                        <ul class="list-unstyled">
+                            <li class="mb-2 d-flex align-items-center">
+                                <i class="bi bi-whatsapp text-success me-2"></i>
+                                <a href="https://wa.me/962790729737  " target="_blank" class="text-decoration-none text-dark fw-medium">Abood Zatar</a>
+                            </li>
+
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI -->
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0 rounded-3 h-100" style="background-color: #e9ffe8;">
+                    <div class="card-body p-4">
+                        <h5 class="card-title  fw-bold mb-3">AI - Artificial Intelligence</h5>
+                        <ul class="list-unstyled">
+                            <li class="mb-2 d-flex align-items-center">
+                                <i class="bi bi-whatsapp text-success me-2"></i>
+                                <a href="https://wa.me/962790729737  " target="_blank" class="text-decoration-none text-dark fw-medium">Abood Zatar</a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DS -->
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0 rounded-3 h-100" style="background-color: #e9ffe8;">
+                    <div class="card-body p-4">
+                        <h5 class="card-title  fw-bold mb-3">DS - Data Science</h5>
+                        <ul class="list-unstyled">
+                            <li class="mb-2 d-flex align-items-center">
+                                <i class="bi bi-whatsapp text-success me-2"></i>
+                                <a href="https://wa.me/962790729737  " target="_blank" class="text-decoration-none text-dark fw-medium">Abood Zatar</a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CYS -->
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0 rounded-3 h-100" style="background-color: #e9ffe8;">
+                    <div class="card-body p-4">
+                        <h5 class="card-title fw-bold mb-3">CYS - Cyber Security</h5>
+                        <ul class="list-unstyled">
+                            <li class="mb-2 d-flex align-items-center">
+                                <i class="bi bi-whatsapp text-success me-2"></i>
+                                <a href="https://wa.me/962790729737  " target="_blank" class="text-decoration-none text-dark fw-medium">Abood Zatar</a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BIT -->
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0 rounded-3 h-100" style="background-color: #e9ffe8;">
+                    <div class="card-body p-4">
+                        <h5 class="card-title fw-bold mb-3">BIT - Business Info Tech</h5>
+                        <ul class="list-unstyled">
+                            <li class="mb-2 d-flex align-items-center">
+                                <i class="bi bi-whatsapp text-success me-2"></i>
+                                <a href="https://wa.me/962790729737  " target="_blank" class="text-decoration-none text-dark fw-medium">Abood Zatar</a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const majorsData = {
+        CS: {
+            faculty: [
+                { name: "Discrete Mathematics", ch: 3, prereqs: [] },
+                { name: "Fundamentals of Computing", ch: 3, prereqs: [] },
+                { name: "C++ Programming", ch: 3, prereqs: ["Fundamentals of Computing"] },
+                { name: "Object Oriented Programming (OOP)", ch: 3, prereqs: ["C++ Programming"] },
+                { name: "Web Development I", ch: 3, prereqs: ["C++ Programming"] },
+                { name: "Database Systems", ch: 3, prereqs: ["Object Oriented Programming (OOP)"] },
+                { name: "Data Structures", ch: 3, prereqs: ["Object Oriented Programming (OOP)"] },
+                { name: "Linear Algebra", ch: 3, prereqs: ["Calculus I"] },
+                { name: "Seminar", ch: 0, prereqs: [] }
+            ],
+            majorMandatory: [
+                { name: "Calculus I", ch: 3, prereqs: [] },
+                { name: "Calculus II", ch: 3, prereqs: ["Calculus I"] },
+                { name: "Statistics", ch: 3, prereqs: [] },
+                { name: "Physics", ch: 2, prereqs: [] },
+                { name: "Physics Lab", ch: 1, prereqs: [] },
+                { name: "Digital Logic", ch: 3, prereqs: ["Physics", "Physics Lab", "Discrete Mathematics"] },
+                { name: "Advanced Programming in Specialized Languages", ch: 3, prereqs: ["Data Structures"] },
+                { name: "Theory of Computation", ch: 3, prereqs: ["Discrete Mathematics", "C++ Programming"] },
+                { name: "Data Structures Lab", ch: 2, prereqs: ["Object Oriented Programming (OOP)"] },
+                { name: "Computer Ethics", ch: 1, prereqs: ["Software Engineering"] },
+                { name: "Computer Organization", ch: 3, prereqs: ["Digital Logic"] },
+                { name: "Algorithms", ch: 3, prereqs: ["Data Structures"] },
+                { name: "Numerical Analysis", ch: 3, prereqs: ["Linear Algebra", "C++ Programming"] },
+                { name: "Simulation", ch: 3, prereqs: ["Statistics", "Data Structures"] },
+                { name: "Computer Graphics", ch: 3, prereqs: ["Data Structures"] },
+                { name: "Computer Networks", ch: 3, prereqs: ["Object Oriented Programming (OOP)"] },
+                { name: "Computational Problems and Techniques", ch: 3, prereqs: ["Algorithms"] },
+                { name: "Parallel Computing", ch: 3, prereqs: ["Computer Organization", "Computer Networks", "Algorithms"] },
+                { name: "Operating Systems", ch: 3, prereqs: ["Data Structures"] },
+                { name: "System Programming and Compilers", ch: 3, prereqs: ["Theory of Computation", "Computer Organization"] },
+                { name: "Software Engineering", ch: 3, prereqs: ["Database Systems"] },
+                { name: "Artificial Intelligence", ch: 3, prereqs: ["Data Structures"] },
+                { name: "Information Security", ch: 3, prereqs: ["Database Systems", "Computer Networks"] },
+                { name: "Graduation Project I", ch: 0, prereqs: [] },
+                { name: "Graduation Project II", ch: 3, prereqs: ["Graduation Project I"] },
+                { name: "Graduation Project III", ch: 3, prereqs: [] },
+                { name: "Training", ch: 0, prereqs: [] }
+            ],
+            majorElective: [
+                { name: "Advanced Computer Networks", ch: 3, prereqs: ["Computer Networks"] },
+                { name: "Design Patterns and Code Optimization", ch: 3, prereqs: ["Advanced Programming in Specialized Languages", "Software Engineering"] },
+                { name: "Network Programming", ch: 3, prereqs: ["Computer Networks"] },
+                { name: "Graph Theory", ch: 3, prereqs: ["Algorithms"] },
+                { name: "Computer Systems Performance", ch: 3, prereqs: ["Statistics", "Computer Organization"] },
+                { name: "Mobile and Wireless Networks", ch: 3, prereqs: ["Computer Networks"] },
+                { name: "Design and Implementation of Programming Languages", ch: 3, prereqs: ["Theory of Computation"] },
+                { name: "Special Topics", ch: 3, prereqs: ["Data Structures"] },
+                { name: "Mobile Development Frameworks", ch: 3, prereqs: ["Object Oriented Programming (OOP)", "Web Development I"] },
+                { name: "Database Technologies and Applications", ch: 3, prereqs: ["Database Systems"] },
+                { name: "Image Processing", ch: 3, prereqs: ["Computer Graphics"] },
+                { name: "Web Development II", ch: 3, prereqs: ["Web Development I"] },
+                { name: "Web Security", ch: 3, prereqs: ["Web Development I", "Database Systems"] },
+                { name: "Network Security", ch: 3, prereqs: ["Computer Networks"] },
+                { name: "Applied Statistics", ch: 3, prereqs: ["Statistics"] },
+                { name: "Machine Learning", ch: 3, prereqs: ["Computational Problems and Techniques"] },
+                { name: "Internet of Things (IoT)", ch: 3, prereqs: ["Computer Networks", "Operating Systems"] },
+                { name: "Cloud Computing Concepts", ch: 3, prereqs: ["Computer Networks", "Operating Systems"] }
+            ]
+        },
+        AI: {
+            faculty: [
+                { name: "Discrete Mathematics", ch: 3, prereqs: [] },
+                { name: "Data Structures", ch: 3, prereqs: ["Introduction to Programming"] },
+                { name: "Object Oriented Programming", ch: 3, prereqs: ["Introduction to Programming"] },
+                { name: "Database Management Systems", ch: 3, prereqs: ["Object Oriented Programming"] },
+                { name: "Seminar - The Path to Software Industry", ch: 0, prereqs: [] },
+                { name: "Fundamentals of Information Technology", ch: 3, prereqs: [] },
+                { name: "Web Application Development", ch: 3, prereqs: ["Fundamentals of Information Technology"] },
+                { name: "Linear Algebra for Computing", ch: 3, prereqs: ["Calculus I"] },
+                { name: "Introduction to Programming", ch: 3, prereqs: ["Fundamentals of Information Technology"] }
+            ],
+            majorMandatory: [
+                { name: "Calculus I", ch: 3, prereqs: [] },
+                { name: "Principles of Statistics", ch: 3, prereqs: [] },
+                { name: "Algorithms Theory", ch: 3, prereqs: ["Data Structures"] },
+                { name: "Computer Networks", ch: 3, prereqs: ["Object Oriented Programming"] },
+                { name: "Software Engineering", ch: 3, prereqs: ["Database Management Systems"] },
+                { name: "Introduction to Artificial Intelligence", ch: 3, prereqs: ["Algorithms Theory"] },
+                { name: "AI and Data Science Ethics", ch: 3, prereqs: ["Introduction to Artificial Intelligence"] },
+                { name: "Knowledge Representation and Reasoning", ch: 3, prereqs: ["Introduction to Artificial Intelligence"] },
+                { name: "Data Mining", ch: 3, prereqs: ["Principles of Statistics"] },
+                { name: "Artificial Intelligence", ch: 3, prereqs: ["Algorithms Theory"] },
+                { name: "Ontologies and Knowledge Graphs", ch: 3, prereqs: ["Knowledge Representation and Reasoning"] },
+                { name: "Computer Vision", ch: 3, prereqs: ["Algorithms Theory"] },
+                { name: "Embedded Systems", ch: 3, prereqs: ["Computer Networks", "Operating Systems"] },
+                { name: "Natural Language Processing", ch: 3, prereqs: ["Algorithms Theory"] },
+                { name: "Internet of Things", ch: 3, prereqs: ["Computer Networks", "Operating Systems"] },
+                { name: "Intelligent Robotics", ch: 3, prereqs: ["Artificial Intelligence"] },
+                { name: "Professional Readiness I (Project)", ch: 0, prereqs: [] },
+                { name: "Professional Readiness II (Project)", ch: 3, prereqs: ["Professional Readiness I (Project)"] },
+                { name: "Professional Readiness III (Skills)", ch: 3, prereqs: ["Professional Readiness II (Project)"] },
+                { name: "Training and Professional Certifications", ch: 0, prereqs: ["Professional Readiness II (Project)"] },
+                { name: "Information Security and Privacy", ch: 3, prereqs: ["Database Management Systems", "Computer Networks"] },
+                { name: "AI Programming", ch: 3, prereqs: ["Introduction to Artificial Intelligence"] },
+                { name: "Machine Learning and Neural Networks", ch: 3, prereqs: ["Artificial Intelligence"] },
+                { name: "Deep Learning", ch: 3, prereqs: ["Machine Learning and Neural Networks"] }
+            ],
+            majorElective: [
+                { name: "Computational Problems and Techniques", ch: 3, prereqs: ["Algorithms Theory"] },
+                { name: "IT Entrepreneurship and Innovation", ch: 3, prereqs: ["Fundamentals of Information Technology"] },
+                { name: "IT Project Management", ch: 3, prereqs: ["Software Engineering"] },
+                { name: "Advanced AI Programming", ch: 3, prereqs: ["AI Programming"] },
+                { name: "User-Adaptive Systems", ch: 3, prereqs: ["Artificial Intelligence", "Human-Computer Interaction"] },
+                { name: "Applications and Technologies of Knowledge Graphs", ch: 3, prereqs: ["Ontologies and Knowledge Graphs"] },
+                { name: "Advanced Topics in Natural Language Processing", ch: 3, prereqs: ["Natural Language Processing"] },
+                { name: "Digital Speech Processing", ch: 3, prereqs: ["Natural Language Processing"] },
+                { name: "Cognitive Science", ch: 3, prereqs: ["Introduction to Artificial Intelligence"] },
+                { name: "Reinforcement Learning", ch: 3, prereqs: ["Machine Learning and Neural Networks"] },
+                { name: "Intelligent Agents", ch: 3, prereqs: ["Artificial Intelligence"] },
+                { name: "Advanced Embedded Systems", ch: 3, prereqs: ["Embedded Systems"] },
+                { name: "Brain-Computer Interaction", ch: 3, prereqs: ["Artificial Intelligence"] },
+                { name: "AI in Computer Games", ch: 3, prereqs: ["Artificial Intelligence"] },
+                { name: "Software Engineering for AI Systems", ch: 3, prereqs: ["Software Engineering", "Artificial Intelligence"] },
+                { name: "Virtual Reality", ch: 3, prereqs: ["Computer Graphics"] },
+                { name: "Intelligent Multimedia Systems", ch: 3, prereqs: ["Multimedia Systems"] },
+                { name: "Arabic Language Engineering", ch: 3, prereqs: ["Natural Language Processing"] },
+                { name: "Special Topics in Artificial Intelligence", ch: 3, prereqs: ["Artificial Intelligence"] },
+                { name: "Cyber Intelligence", ch: 3, prereqs: ["Information Security and Privacy", "Artificial Intelligence"] },
+                { name: "Bioinformatics", ch: 3, prereqs: ["Data Mining"] },
+                { name: "Applied Statistics", ch: 3, prereqs: ["Principles of Statistics"] },
+                { name: "NoSQL Databases", ch: 3, prereqs: ["Database Management Systems"] },
+                { name: "Social Network Analysis", ch: 3, prereqs: ["Data Mining", "Graph Theory"] },
+                { name: "Medical Data Analytics", ch: 3, prereqs: ["Data Mining"] },
+                { name: "Pattern Recognition and Information Analysis", ch: 3, prereqs: ["Machine Learning and Neural Networks"] },
+                { name: "Big Data", ch: 3, prereqs: ["Data Mining"] },
+                { name: "Data Visualization", ch: 3, prereqs: ["Data Mining"] },
+                { name: "Cloud Computing", ch: 3, prereqs: ["Computer Networks", "Operating Systems"] },
+                { name: "Model Deployment Frameworks", ch: 3, prereqs: ["Machine Learning and Neural Networks"] }
+            ]
+        },
+        CYS: {
+            faculty: [
+                { name: "Discrete Mathematics", ch: 3, prereqs: [] },
+                { name: "Fundamentals of Computing", ch: 3, prereqs: [] },
+                { name: "C++ Programming", ch: 3, prereqs: ["Fundamentals of Computing"] },
+                { name: "Object Oriented Programming (OOP)", ch: 3, prereqs: ["C++ Programming"] },
+                { name: "Web Development I", ch: 3, prereqs: ["C++ Programming"] },
+                { name: "Database Systems", ch: 3, prereqs: ["Object Oriented Programming (OOP)"] },
+                { name: "Data Structures", ch: 3, prereqs: ["Object Oriented Programming (OOP)"] },
+                { name: "Linear Algebra", ch: 3, prereqs: ["Calculus I"] },
+                { name: "Seminar", ch: 0, prereqs: [] }
+            ],
+            majorMandatory: [
+                { name: "Calculus I", ch: 3, prereqs: [] },
+                { name: "Principles of Statistics", ch: 3, prereqs: [] },
+                { name: "Algorithms", ch: 3, prereqs: ["Data Structures"] },
+                { name: "Computer Networks", ch: 3, prereqs: ["Object Oriented Programming (OOP)"] },
+                { name: "Operating Systems", ch: 3, prereqs: ["Data Structures"] },
+                { name: "Software Engineering", ch: 3, prereqs: ["Database Systems"] },
+                { name: "Artificial Intelligence", ch: 3, prereqs: ["Data Structures"] },
+                { name: "Introduction to Cybersecurity", ch: 3, prereqs: [] },
+                { name: "Cybersecurity Programming", ch: 3, prereqs: ["Discrete Mathematics", "C++ Programming"] },
+                { name: "Security Risk and Ethics Management", ch: 3, prereqs: ["Introduction to Cybersecurity"] },
+                { name: "Computer Organization and Assembly Language", ch: 3, prereqs: ["Discrete Mathematics", "C++ Programming"] },
+                { name: "Cryptography", ch: 3, prereqs: ["Discrete Mathematics", "Linear Algebra", "Introduction to Cybersecurity"] },
+                { name: "Web Application Security", ch: 3, prereqs: ["Web Development I", "Database Systems"] },
+                { name: "Network Security", ch: 3, prereqs: ["Computer Networks"] },
+                { name: "Secure Software Engineering", ch: 3, prereqs: ["Software Engineering"] },
+                { name: "Penetration Testing and Ethical Hacking", ch: 4, prereqs: ["Network Security", "Cybersecurity Programming"] },
+                { name: "Reverse Engineering and Malware Analysis", ch: 4, prereqs: ["Computer Organization and Assembly Language", "Operating Systems"] },
+                { name: "Digital Forensics", ch: 4, prereqs: ["Operating Systems", "Network Security"] },
+                { name: "Cybersecurity for Cyber-Physical Systems (CPSS)", ch: 3, prereqs: ["Introduction to Cybersecurity"] },
+                { name: "Security Verification and Modeling", ch: 3, prereqs: ["Cryptography", "Theory of Algorithms"] },
+                { name: "Professional Readiness I (Project)", ch: 0, prereqs: [] },
+                { name: "Professional Readiness II (Project)", ch: 3, prereqs: ["Professional Readiness I (Project)"] },
+                { name: "Professional Readiness III (Skills)", ch: 3, prereqs: ["Professional Readiness II (Project)"] },
+                { name: "Training and Professional Certifications", ch: 0, prereqs: ["Professional Readiness II (Project)"] }
+            ],
+                    majorElective: [
+            { name: "Network Programming", ch: 3, prereqs: ["Computer Networks"] },
+            { name: "Computer Systems Performance", ch: 3, prereqs: ["Computer Organization and Assembly Language", "Principles of Statistics"] },
+            { name: "Database Technologies and Applications", ch: 3, prereqs: ["Database Systems"] },
+            { name: "Electronic Payment Systems", ch: 3, prereqs: ["Software Engineering"] },
+            { name: "Data Mining", ch: 3, prereqs: ["Database Systems","Linear Algebra" ] },
+            { name: "Security Management and Auditing", ch: 3, prereqs: ["Security Risk and Ethics Management"] },
+            { name: "Cybersecurity Policies and Laws", ch: 3, prereqs: ["Security Risk and Ethics Management"] },
+            { name: "Wireless and Mobile Security", ch: 3, prereqs: ["Network Security"] },
+            { name: "Security Certifications", ch: 3, prereqs: [] },
+            { name: "Steganography and Digital Watermarking", ch: 3, prereqs: ["Data Structures", "Linear Algebra"] },
+            { name: "Security Operations", ch: 3, prereqs: [] },
+            { name: "Blockchain Technology", ch: 3, prereqs: ["Data Structures", "Cryptography"] },
+            { name: "Network and Systems Management", ch: 3, prereqs: ["Computer Networks", "Operating Systems"] },
+            { name: "Emerging Topics in Cybersecurity", ch: 3, prereqs: [] },
+            { name: "Cyber Intelligence", ch: 3, prereqs: ["Principles of Statistics", "Artificial Intelligence"] },
+            { name: "Fundamentals of Internet of Things (IoT)", ch: 3, prereqs: ["Computer Networks", "Operating Systems"] },
+            { name: "Cloud Computing Concepts", ch: 3, prereqs: ["Computer Networks", "Operating Systems"] }
+        ]
+        },
+
+        CIS: {
+            faculty: [
+                { name: "Discrete Mathematics", ch: 3, prereqs: [] },
+                { name: "Data Structures", ch: 3, prereqs: ["Fundamentals of Computing"] },
+                { name: "Object Oriented Programming", ch: 3, prereqs: ["Introduction to Programming"] },
+                { name: "Database Management Systems", ch: 3, prereqs: ["Object Oriented Programming"] },
+                { name: "Seminar - The Path to Software Industry", ch: 0, prereqs: [] },
+                { name: "Fundamentals of Information Technology", ch: 3, prereqs: [] },
+                { name: "Web Application Development", ch: 3, prereqs: ["Fundamentals of Information Technology"] },
+                { name: "Linear Algebra for Computing", ch: 3, prereqs: ["Calculus I"] },
+                { name: "Introduction to Programming", ch: 3, prereqs: ["Fundamentals of Information Technology"] }
+            ],
+            majorMandatory: [
+                { name: "Calculus I", ch: 3, prereqs: [] },
+                { name: "Principles of Statistics", ch: 3, prereqs: [] },
+                { name: "Algorithms Theory", ch: 3, prereqs: ["Data Structures"] },
+                { name: "Computer Graphics", ch: 3, prereqs: ["Data Structures"] },
+                { name: "Computer Networks", ch: 3, prereqs: ["Object Oriented Programming"] },
+                { name: "Operating Systems", ch: 3, prereqs: ["Data Structures"] },
+                { name: "Computer Ethics and Documentation", ch: 3, prereqs: ["Fundamentals of Information Technology"] },
+                { name: "Advanced Java Programming", ch: 3, prereqs: ["Object Oriented Programming"] },
+                { name: "Information Systems and Applications", ch: 3, prereqs: ["Database Management Systems"] },
+                { name: "Mobile Development Frameworks", ch: 3, prereqs: ["Web Application Development", "Object Oriented Programming"] },
+                { name: "Advanced Database Topics", ch: 3, prereqs: ["Database Management Systems"] },
+                { name: "Multimedia Systems", ch: 3, prereqs: ["Data Structures", "Linear Algebra for Computing"] },
+                { name: "Human-Computer Interaction", ch: 3, prereqs: ["Web Application Development"] },
+                { name: "Software Engineering", ch: 3, prereqs: ["Database Management Systems"] },
+                { name: "Digital Image Processing", ch: 3, prereqs: ["Computer Graphics"] },
+                { name: "Geographic Information Systems", ch: 3, prereqs: ["Database Management Systems"] },
+                { name: "Advanced Software Engineering Topics", ch: 3, prereqs: ["Software Engineering"] },
+                { name: "Systems Analysis and Design", ch: 3, prereqs: ["Information Systems and Applications"] },
+                { name: "Project Management", ch: 3, prereqs: ["Software Engineering"] },
+                { name: "Professional Readiness I (Project)", ch: 0, prereqs: [] },
+                { name: "Professional Readiness II (Project)", ch: 3, prereqs: ["Professional Readiness I (Project)"] },
+                { name: "Professional Readiness III (Skills)", ch: 3, prereqs: ["Professional Readiness II (Project)"] },
+                { name: "Training and Professional Certifications", ch: 0, prereqs: ["Professional Readiness II (Project)"] },
+                { name: "Artificial Intelligence", ch: 3, prereqs: ["Algorithms Theory"] },
+                { name: "Information Security and Privacy", ch: 3, prereqs: ["Database Management Systems", "Computer Networks"] }
+            ],
+            majorElective: [
+                { name: "Database Technologies and Applications", ch: 3, prereqs: ["Database Management Systems"] },
+                { name: "Health Informatics", ch: 3, prereqs: ["Database Management Systems"] },
+                { name: "Information and Knowledge Management", ch: 3, prereqs: ["Database Management Systems"] },
+                { name: "Intelligent Information Systems", ch: 3, prereqs: ["Artificial Intelligence", "Database Management Systems"] },
+                { name: "Computer-Assisted Learning", ch: 3, prereqs: ["Web Application Development"] },
+                { name: "User Interface and Experience Design", ch: 3, prereqs: ["Human-Computer Interaction"] },
+                { name: "Business Process Reengineering", ch: 3, prereqs: ["Systems Analysis and Design"] },
+                { name: "DevOps and Software Delivery", ch: 3, prereqs: ["Software Engineering"] },
+                { name: "IT Entrepreneurship and Innovation", ch: 3, prereqs: ["Fundamentals of Information Technology"] },
+                { name: "Advanced Multimedia Topics", ch: 3, prereqs: ["Multimedia Systems"] },
+                { name: "Reliable Software Systems", ch: 3, prereqs: ["Software Engineering"] },
+                { name: "Information Systems Audit and Quality Assurance", ch: 3, prereqs: ["Information Security and Privacy", "Software Engineering"] },
+                { name: "Game Engine Design", ch: 3, prereqs: ["Computer Graphics", "Object Oriented Programming"] },
+                { name: "Special Topics", ch: 3, prereqs: ["Data Structures"] },
+                { name: "Web Server Programming", ch: 3, prereqs: ["Web Application Development"] },
+                { name: "Electronic Payment Systems", ch: 3, prereqs: ["Web Application Development"] },
+                { name: "Data Mining", ch: 3, prereqs: ["Principles of Statistics", "Database Management Systems"] },
+                { name: "Advanced AI Programming", ch: 3, prereqs: ["Artificial Intelligence"] },
+                { name: "Natural Language Processing", ch: 3, prereqs: ["Artificial Intelligence"] },
+                { name: "Digital Speech Processing", ch: 3, prereqs: ["Multimedia Systems"] },
+                { name: "Internet of Things (IoT)", ch: 3, prereqs: ["Computer Networks", "Operating Systems"] },
+                { name: "Virtual Reality", ch: 3, prereqs: ["Computer Graphics"] },
+                { name: "Web Application Security", ch: 3, prereqs: ["Web Application Development", "Computer Networks"] },
+                { name: "Machine Learning and Neural Networks", ch: 3, prereqs: ["Artificial Intelligence", "Principles of Statistics"] },
+                { name: "Cloud Computing", ch: 3, prereqs: ["Operating Systems", "Computer Networks"] }
+            ]
+        },
+        BIT: {
+            faculty: [
+                { name: "Discrete Mathematics", ch: 3, prereqs: [] },
+                { name: "Fundamentals of Computing", ch: 3, prereqs: [] },
+                { name: "C++ Programming", ch: 3, prereqs: ["Fundamentals of Computing"] },
+                { name: "Object Oriented Programming (OOP)", ch: 3, prereqs: ["C++ Programming"] },
+                { name: "Web Development I", ch: 3, prereqs: ["C++ Programming"] },
+                { name: "Database Systems", ch: 3, prereqs: ["Object Oriented Programming (OOP)"] },
+                { name: "Data Structures", ch: 3, prereqs: ["Object Oriented Programming (OOP)"] },
+                { name: "Linear Algebra", ch: 3, prereqs: ["Calculus I"] },
+                { name: "Seminar", ch: 0, prereqs: [] }
+            ],
+            majorMandatory: [
+                { name: "Calculus I", ch: 3, prereqs: [] },
+                { name: "Algorithms", ch: 3, prereqs: ["Data Structures"] },
+                { name: "Simulation", ch: 3, prereqs: ["Data Structures"] },
+                { name: "Computer Networks", ch: 3, prereqs: ["Object Oriented Programming (OOP)"] },
+                { name: "Operating Systems", ch: 3, prereqs: ["Data Structures"] },
+                { name: "Software Engineering", ch: 3, prereqs: ["Database Systems"] },
+                { name: "Information Security", ch: 3, prereqs: ["Database Systems", "Computer Networks"] },
+                { name: "Systems Analysis and Design", ch: 3, prereqs: ["Software Engineering"] },
+                { name: "Web Development II", ch: 3, prereqs: ["Web Development I"] },
+                { name: "Mobile Development", ch: 3, prereqs: ["Web Development II"] },
+                { name: "Management Information Systems (MIS)", ch: 3, prereqs: ["Fundamentals of Computing"] },
+                { name: "Web Server Programming", ch: 3, prereqs: ["Web Development I"] },
+                { name: "Statistical Packages", ch: 3, prereqs: ["Discrete Mathematics"] },
+                { name: "Knowledge Management Systems", ch: 3, prereqs: ["Linear Algebra"] },
+                { name: "Professional Ethics", ch: 3, prereqs: ["Fundamentals of Computing"] },
+                { name: "Enterprise Resource Planning (ERP)", ch: 3, prereqs: ["Statistical Packages"] },
+                { name: "E-Business", ch: 3, prereqs: ["Web Server Programming"] },
+                { name: "Intelligent Business Systems", ch: 3, prereqs: ["Statistical Packages"] },
+                { name: "IT Project Management", ch: 3, prereqs: ["Software Engineering"] },
+                { name: "Total Quality Management", ch: 3, prereqs: ["Statistical Packages", "Software Engineering"] },
+                { name: "Document Analysis and Recognition", ch: 3, prereqs: ["Discrete Mathematics", "Algorithms"] },
+                { name: "Graduation Project I", ch: 0, prereqs: [] },
+                { name: "Graduation Project II", ch: 3, prereqs: ["Graduation Project I"] },
+                { name: "Graduation Project III", ch: 3, prereqs: [] },
+                { name: "Training", ch: 0, prereqs: [] }
+            ],
+            majorElective: [
+                { name: "Accounting I", ch: 3, prereqs: [] },
+                { name: "Principles of Microeconomics", ch: 3, prereqs: [] },
+                { name: "Advanced Computer Networks", ch: 3, prereqs: ["Computer Networks"] },
+                { name: "Java II", ch: 3, prereqs: ["Object Oriented Programming (OOP)"] },
+                { name: "Multimedia Systems", ch: 3, prereqs: ["Data Structures", "Linear Algebra"] },
+                { name: "Human-Computer Interaction (HCI)", ch: 3, prereqs: ["Web Development I"] },
+                { name: "Information Resources Management", ch: 3, prereqs: ["Management Information Systems (MIS)"] },
+                { name: "Operations Research (OR)", ch: 3, prereqs: ["Statistical Packages"] },
+                { name: "E-Learning and Applications", ch: 3, prereqs: ["Web Development II"] },
+                { name: "E-Government", ch: 3, prereqs: ["Web Development II"] },
+                { name: "Information Retrieval", ch: 3, prereqs: ["Business Intelligence"] },
+                { name: "Database Languages and Tools", ch: 3, prereqs: ["Database Systems"] },
+                { name: "Web Semantics", ch: 3, prereqs: ["Business Intelligence"] },
+                { name: "Reliable Software Systems", ch: 3, prereqs: ["Data Structures"] },
+                { name: "Special Topics", ch: 3, prereqs: ["Data Structures"] },
+                { name: "Enterprise Application Development", ch: 3, prereqs: ["Operating Systems"] },
+                { name: "Electronic Payment Systems", ch: 3, prereqs: ["Information Security"] },
+                { name: "Data Mining", ch: 3, prereqs: ["Database Systems", "Linear Algebra"] },
+                { name: "Security Risk and Ethics Management", ch: 3, prereqs: ["Information Security"] },
+                { name: "Fundamentals of Internet of Things (IoT)", ch: 3, prereqs: ["Operating Systems", "Computer Networks"] },
+                { name: "Artificial Intelligence", ch: 3, prereqs: ["Data Structures"] }
+            ]
+        },
+        DS: {
+            faculty: [
+                { name: "Discrete Mathematics", ch: 3, prereqs: [] },
+                { name: "Data Structures", ch: 3, prereqs: ["Introduction to Programming"] },
+                { name: "Object Oriented Programming", ch: 3, prereqs: ["Introduction to Programming"] },
+                { name: "Database Management Systems", ch: 3, prereqs: ["Object Oriented Programming"] },
+                { name: "Seminar - The Path to Software Industry", ch: 0, prereqs: [] },
+                { name: "Fundamentals of Information Technology", ch: 3, prereqs: [] },
+                { name: "Web Application Development", ch: 3, prereqs: ["Fundamentals of Information Technology"] },
+                { name: "Linear Algebra for Computing", ch: 3, prereqs: ["Calculus I"] },
+                { name: "Introduction to Programming", ch: 3, prereqs: ["Fundamentals of Information Technology"] }
+            ],
+            majorMandatory: [
+                { name: "Calculus I", ch: 3, prereqs: [] },
+                { name: "Principles of Statistics", ch: 3, prereqs: [] },
+                { name: "Algorithms Theory", ch: 3, prereqs: ["Data Structures"] },
+                { name: "Computer Networks", ch: 3, prereqs: ["Object Oriented Programming"] },
+                { name: "Software Engineering", ch: 3, prereqs: ["Database Management Systems"] },
+                { name: "AI and Data Science Ethics", ch: 3, prereqs: ["Artificial Intelligence"] },
+                { name: "Data Mining", ch: 3, prereqs: ["Principles of Statistics"] },
+                { name: "Artificial Intelligence", ch: 3, prereqs: ["Algorithms Theory"] },
+                { name: "Information Security and Privacy", ch: 3, prereqs: ["Database Management Systems", "Computer Networks"] },
+                { name: "AI Programming", ch: 3, prereqs: ["Introduction to Artificial Intelligence"] },
+                { name: "Machine Learning and Neural Networks", ch: 3, prereqs: ["Artificial Intelligence"] },
+                { name: "Deep Learning", ch: 3, prereqs: ["Machine Learning and Neural Networks"] },
+                { name: "Foundations of Data Science", ch: 3, prereqs: [] },
+                { name: "Data Engineering and Analytics", ch: 3, prereqs: ["Database Management Systems", "Principles of Statistics"] },
+                { name: "Applied Statistics", ch: 3, prereqs: ["Principles of Statistics"] },
+                { name: "NoSQL Databases", ch: 3, prereqs: ["Database Management Systems"] },
+                { name: "Pattern Recognition and Information Analysis", ch: 3, prereqs: ["Machine Learning and Neural Networks"] },
+                { name: "Big Data", ch: 3, prereqs: ["Data Mining"] },
+                { name: "Data Visualization", ch: 3, prereqs: ["Data Mining"] },
+                { name: "Cloud Computing", ch: 3, prereqs: ["Computer Networks", "Operating Systems"] },
+                { name: "Professional Readiness I (Project)", ch: 0, prereqs: [] },
+                { name: "Professional Readiness II (Project)", ch: 3, prereqs: ["Professional Readiness I (Project)"] },
+                { name: "Professional Readiness III (Skills)", ch: 3, prereqs: ["Professional Readiness II (Project)"] },
+                { name: "Training and Professional Certifications", ch: 0, prereqs: ["Professional Readiness II (Project)"] }
+            ],
+            majorElective: [
+                { name: "Computational Problems and Techniques", ch: 3, prereqs: ["Algorithms Theory"] },
+                { name: "IT Entrepreneurship and Innovation", ch: 3, prereqs: ["Fundamentals of Information Technology"] },
+                { name: "Web Server Programming", ch: 3, prereqs: ["Web Application Development"] },
+                { name: "Advanced AI Programming", ch: 3, prereqs: ["AI Programming"] },
+                { name: "Computer Vision", ch: 3, prereqs: ["Algorithms Theory"] },
+                { name: "Embedded Systems", ch: 3, prereqs: ["Computer Networks", "Operating Systems"] },
+                { name: "Natural Language Processing", ch: 3, prereqs: ["Algorithms Theory"] },
+                { name: "Bioinformatics", ch: 3, prereqs: ["Data Mining"] },
+                { name: "Data Governance and Management", ch: 3, prereqs: ["Database Management Systems"] },
+                { name: "Business Data Analytics", ch: 3, prereqs: ["Data Mining"] },
+                { name: "Social Network Analysis", ch: 3, prereqs: ["Data Mining", "Graph Theory"] },
+                { name: "Medical Data Analytics", ch: 3, prereqs: ["Data Mining"] },
+                { name: "Software Mining", ch: 3, prereqs: ["Data Mining", "Software Engineering"] },
+                { name: "Time Series Analysis", ch: 3, prereqs: ["Applied Statistics"] },
+                { name: "Model Deployment Frameworks", ch: 3, prereqs: ["Machine Learning and Neural Networks"] },
+                { name: "Special Topics in Data Science", ch: 3, prereqs: ["Data Mining"] }
+            ]
+        }
+        };
+
+            function buildLookupForMajor(majorKey) {
+                const lookup = {};
+                const sections = majorsData[majorKey];
+                if (!sections) return lookup;
+                Object.values(sections).forEach(sectionList => {
+                    sectionList.forEach(item => {
+                        // Use name as key (assumes unique names per major)
+                        lookup[item.name] = item;
+                    });
+                });
+                return lookup;
+            }
+
+            const majorButtons = document.querySelectorAll('#majorButtons .btn');
+            const subtabButtons = document.querySelectorAll('.subtab-btn');
+            const contentArea = document.getElementById('contentArea');
+            const prereqModal = new bootstrap.Modal(document.getElementById('prereqModal'));
+            const prereqModalBody = document.getElementById('prereqModalBody');
+            const prereqModalLabel = document.getElementById('prereqModalLabel');
+
+            let activeMajor = 'CS';
+            let activeSection = 'faculty';
+
+            function renderMajorButtons() {
+                majorButtons.forEach(btn => {
+                    const major = btn.getAttribute('data-major');
+                    if (major === activeMajor) {
+                        btn.classList.add('main-button');
+                        btn.classList.remove('main-button-outline');
+                    } else {
+                        btn.classList.remove('main-button');
+                        btn.classList.add('main-button-outline');
+                    }
+                });
+            }
+
+            function renderSubtabs() {
+                subtabButtons.forEach(btn => {
+                    const sec = btn.getAttribute('data-section');
+                    if (sec === activeSection) {
+                        btn.classList.add('active');
+                    } else {
+                        btn.classList.remove('active');
+                    }
+                });
+            }
+
+            function createTableForSection(listOfSubjects) {
+                if (!listOfSubjects || listOfSubjects.length === 0) {
+                    return `<div class="empty-placeholder">No subjects available in this section.</div>`;
+                }
+
+                let html = `<div class="table-responsive">
+                    <table class="subjects-table">
+                        <thead>
+                            <tr>
+                                <th>Subject Name</th>
+                                <th style="width:80px">CH</th>
+                                <th style="width:120px"># Prereqs</th>
+                                <th style="width:150px">Prerequisites</th>
+                            </tr>
+                        </thead>
+                        <tbody>`;
+
+                listOfSubjects.forEach(item => {
+                    const prevCount = item.prereqs ? item.prereqs.length : 0;
+                    html += `<tr>
+                        <td>${item.name}</td>
+                        <td>${item.ch}</td>
+                        <td><span class="prereq-count">${prevCount}</span></td>
+                        <td>
+                            <button class="prereq-btn" data-course-name="${item.name}">View Prereqs</button>
+                        </td>
+                    </tr>`;
+                });
+
+                html += `</tbody></table></div>`;
+                return html;
+            }
+
+            function openPrereqModal(course, lookup) {
+                prereqModalLabel.innerText = `Prerequisites for: ${course.name}`;
+                const prereqs = course.prereqs || [];
+                if (prereqs.length === 0) {
+                    prereqModalBody.innerHTML = `<div class="no-prereq">This subject has no prerequisites.</div>`;
+                } else {
+                    let listHtml = `<ul class="list-group list-group-flush">`;
+                    prereqs.forEach(prereqName => {
+                        const dep = lookup[prereqName];
+                        if (dep) {
+                            listHtml += `<li class="list-group-item">
+                                <strong>${dep.name}</strong><br>
+                                <small class="text-muted">${dep.ch} CH</small>
+                            </li>`;
+                        } else {
+                            listHtml += `<li class="list-group-item">${prereqName} (not found)</li>`;
+                        }
+                    });
+                    listHtml += `</ul>`;
+                    prereqModalBody.innerHTML = listHtml;
+                }
+                prereqModal.show();
+            }
+
+            function renderContent() {
+                const major = majorsData[activeMajor];
+                if (!major) {
+                    contentArea.innerHTML = `<div class="empty-placeholder">Major not found.</div>`;
+                    return;
+                }
+
+                const sectionList = major[activeSection];
+                contentArea.innerHTML = createTableForSection(sectionList);
+
+                const buttons = contentArea.querySelectorAll('.prereq-btn');
+                const lookup = buildLookupForMajor(activeMajor);
+                buttons.forEach(btn => {
+                    btn.addEventListener('click', function () {
+                        const courseName = this.getAttribute('data-course-name');
+                        const course = lookup[courseName];
+                        if (course) {
+                            openPrereqModal(course, lookup);
+                        }
+                    });
+                });
+            }
+
+            majorButtons.forEach(btn => {
+                btn.addEventListener('click', function () {
+                    const major = this.getAttribute('data-major');
+                    if (major === activeMajor) return;
+                    activeMajor = major;
+                    activeSection = 'faculty';
+                    renderMajorButtons();
+                    renderSubtabs();
+                    renderContent();
+                });
+            });
+
+            subtabButtons.forEach(btn => {
+                btn.addEventListener('click', function () {
+                    const sec = this.getAttribute('data-section');
+                    if (sec === activeSection) return;
+                    activeSection = sec;
+                    renderSubtabs();
+                    renderContent();
+                });
+            });
+
+            renderMajorButtons();
+            renderSubtabs();
+            renderContent();
+        });
+    </script>
+}

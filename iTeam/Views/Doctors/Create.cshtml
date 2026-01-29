@@ -1,0 +1,80 @@
+﻿@{
+    ViewData["Title"] = "Create Doctor";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container shadow gpa-main p-5 mt-5 mb-5">
+    <div class="profile-container mx-auto">
+        <h2 class="section-title mb-4">Add New Doctor</h2>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+        }
+
+        <form asp-action="Create" method="post">
+            <!-- Name -->
+            <div class="form-group input-wrapper position-relative mb-4">
+                <label for="Name" class="form-floating-label">Full Name</label>
+
+                <input type="text" class="form-control" name="Name" id="Name" placeholder=" " required />
+                <div class="invalid-feedback">Please enter the doctor's name.</div>
+            </div>
+
+            <!-- Email -->
+            <div class="form-group input-wrapper position-relative mb-4">
+                <label for="Email" class="form-floating-label">Email Address</label>
+
+                <input type="email" class="form-control" name="Email" id="Email" placeholder=" " required />
+                <div class="invalid-feedback">Please enter a valid email address.</div>
+            </div>
+
+            <!-- Department -->
+            <div class="form-group input-wrapper position-relative mb-4">
+                <label for="Department" class="form-floating-label">Department</label>
+
+                <select name="Department" id="Department" class="form-control" required>
+                    <option value="">-- Select Department --</option>
+                    <option value="CS">Computer Science (CS)</option>
+                    <option value="CIS">Computer & Information Systems (CIS)</option>
+                    <option value="AI">Artificial Intelligence (AI)</option>
+                    <option value="DS">Data Science (DS)</option>
+                    <option value="CYS">Cybersecurity (CYS)</option>
+                    <option value="BIT">Business Information Technology (BIT)</option>
+                </select>
+                <div class="invalid-feedback">Please select a department.</div>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="d-grid">
+                <button type="submit" class="btn main-button">Save Doctor</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script>
+        // Enable Bootstrap form validation
+        (function () {
+            'use strict';
+            window.addEventListener('load', function () {
+                var forms = document.getElementsByClassName('needs-validation');
+                Array.prototype.filter.call(forms, function (form) {
+                    form.addEventListener('submit', function (event) {
+                        if (form.checkValidity() === false) {
+                            event.preventDefault();
+                            event.stopPropagation();
+                        }
+                        form.classList.add('was-validated');
+                    }, false);
+                });
+            }, false);
+        })();
+    </script>
+}
